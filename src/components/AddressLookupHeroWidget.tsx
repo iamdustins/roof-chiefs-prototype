@@ -29,6 +29,7 @@ export function AddressLookupHeroWidget() {
   const [loading, setLoading] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const skipNextEffectRef = useRef(false);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -44,33 +45,46 @@ export function AddressLookupHeroWidget() {
   }, []);
 
   useEffect(() => {
+    if (skipNextEffectRef.current) {
+      skipNextEffectRef.current = false;
+      return;
+    }
+
     const trimmed = query.trim();
     if (trimmed.length < 3 || selectedProperty?.formattedAddress === trimmed) {
       return;
     }
 
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
         const res = await fetch(
-          `/api/address-lookup?q=${encodeURIComponent(trimmed)}`
+          `/api/address-lookup?q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal }
         );
-        if (res.ok) {
+        if (res.ok && !controller.signal.aborted) {
           const data = (await res.json()) as { results?: AddressLookupResult[] };
           setResults(data.results ?? []);
           setDropdownOpen(true);
         }
       } catch {
-        setResults([]);
+        if (!controller.signal.aborted) setResults([]);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 280);
 
-    return () => clearTimeout(timer);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [query, selectedProperty?.formattedAddress]);
 
   async function runQuickChip(chipQuery: string) {
+    skipNextEffectRef.current = true;
+    setResults([]);
+    setDropdownOpen(false);
     setQuery(chipQuery);
     setLoading(true);
     try {
@@ -93,6 +107,7 @@ export function AddressLookupHeroWidget() {
   }
 
   function handleSelect(item: AddressLookupResult) {
+    skipNextEffectRef.current = true;
     setQuery(item.formattedAddress);
     setResults([]);
     setDropdownOpen(false);
