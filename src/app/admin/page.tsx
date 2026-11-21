@@ -26,10 +26,10 @@ const STATUS_OPTIONS: LeadStatus[] = [
 ];
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
-  New: "bg-orange-50 text-[#C2410C] border-orange-200",
-  "Inspection Scheduled": "bg-sky-50 text-sky-800 border-sky-200",
-  "Estimate Sent": "bg-indigo-50 text-indigo-800 border-indigo-200",
-  Won: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  New: "bg-orange-500/12 text-[#C2410C] border-orange-500/30",
+  "Inspection Scheduled": "bg-sky-500/12 text-sky-800 border-sky-500/30",
+  "Estimate Sent": "bg-indigo-500/12 text-indigo-800 border-indigo-500/30",
+  Won: "bg-emerald-500/12 text-emerald-800 border-emerald-500/30",
 };
 
 export default function AdminLeadInboxPage() {
@@ -198,8 +198,8 @@ export default function AdminLeadInboxPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="ambient-canvas min-h-screen py-10 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -227,7 +227,7 @@ export default function AdminLeadInboxPage() {
             <button
               type="button"
               onClick={fetchLeads}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/80 hover:bg-white border border-white text-xs font-bold text-slate-700 shadow-2xs cursor-pointer"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
@@ -237,7 +237,7 @@ export default function AdminLeadInboxPage() {
             <button
               type="button"
               onClick={exportCsv}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0A1F3C] hover:bg-[#13315C] text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0A1F3C] hover:bg-[#13315C] text-white text-xs font-bold shadow-md cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -245,10 +245,10 @@ export default function AdminLeadInboxPage() {
           </div>
         </div>
 
-        {/* CRM / Thryv Bridge Status Banner */}
-        <div className="rounded-2xl bg-[#0A1F3C] text-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EA580C] flex items-center justify-center shrink-0">
+        {/* Smoked Glass CRM / Thryv Bridge Banner */}
+        <div className="glass-pane-dark rounded-3xl p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] flex items-center justify-center shrink-0 shadow-md">
               <Webhook className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -256,7 +256,7 @@ export default function AdminLeadInboxPage() {
                 <h2 className="font-display text-xl font-bold uppercase">
                   Independent Ownership + CRM Webhook Bridge
                 </h2>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   {webhookConfigured ? "Webhook Connected" : "Ready to Connect"}
                 </span>
               </div>
@@ -269,50 +269,55 @@ export default function AdminLeadInboxPage() {
           </div>
           <Link
             href="/#free-inspection"
-            className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold"
+            className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs font-bold shadow-md"
           >
             <span>+ Submit Test Lead</span>
           </Link>
         </div>
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <p className="text-xs font-bold uppercase text-slate-400">
-              Total Pipeline Leads
-            </p>
-            <p className="font-display text-4xl font-extrabold text-[#0A1F3C] mt-1">
-              {metrics.total}
-            </p>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <p className="text-xs font-bold uppercase text-slate-400">
-              Hail / Storm Claims
-            </p>
-            <p className="font-display text-4xl font-extrabold text-[#EA580C] mt-1">
-              {metrics.stormClaims}
-            </p>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <p className="text-xs font-bold uppercase text-slate-400">
-              Financing Inquiries
-            </p>
-            <p className="font-display text-4xl font-extrabold text-[#0A1F3C] mt-1">
-              {metrics.financing}
-            </p>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-200 p-5">
-            <p className="text-xs font-bold uppercase text-slate-400">
-              Booked / Won
-            </p>
-            <p className="font-display text-4xl font-extrabold text-emerald-600 mt-1">
-              {metrics.scheduledOrWon}
-            </p>
+        {/* Frosted KPI Strip Divided by Vertical Hairlines */}
+        <div className="glass-pane rounded-3xl p-6">
+          <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-6 items-center">
+            <div>
+              <p className="text-xs font-bold uppercase text-slate-400">
+                Total Pipeline Leads
+              </p>
+              <p className="font-display text-4xl font-extrabold text-[#0A1F3C] mt-1">
+                {metrics.total}
+              </p>
+            </div>
+            <div aria-hidden="true" className="hidden lg:block glass-divider-v h-12" />
+            <div>
+              <p className="text-xs font-bold uppercase text-slate-400">
+                Hail / Storm Claims
+              </p>
+              <p className="font-display text-4xl font-extrabold text-[#EA580C] mt-1">
+                {metrics.stormClaims}
+              </p>
+            </div>
+            <div aria-hidden="true" className="hidden lg:block glass-divider-v h-12" />
+            <div>
+              <p className="text-xs font-bold uppercase text-slate-400">
+                Financing Inquiries
+              </p>
+              <p className="font-display text-4xl font-extrabold text-[#0A1F3C] mt-1">
+                {metrics.financing}
+              </p>
+            </div>
+            <div aria-hidden="true" className="hidden lg:block glass-divider-v h-12" />
+            <div>
+              <p className="text-xs font-bold uppercase text-slate-400">
+                Booked / Won
+              </p>
+              <p className="font-display text-4xl font-extrabold text-emerald-600 mt-1">
+                {metrics.scheduledOrWon}
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <div className="glass-pane flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase text-slate-400 mr-1">
               Branch:
@@ -320,10 +325,10 @@ export default function AdminLeadInboxPage() {
             <button
               type="button"
               onClick={() => setBranchFilter("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
                 branchFilter === "all"
                   ? "bg-[#0A1F3C] text-white"
-                  : "bg-slate-100 text-slate-700"
+                  : "bg-white/75 text-slate-700"
               }`}
             >
               All Texas
@@ -333,10 +338,10 @@ export default function AdminLeadInboxPage() {
                 key={b.id}
                 type="button"
                 onClick={() => setBranchFilter(b.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
                   branchFilter === b.id
                     ? "bg-[#0A1F3C] text-white"
-                    : "bg-slate-100 text-slate-700"
+                    : "bg-white/75 text-slate-700"
                 }`}
               >
                 {b.city}
@@ -354,7 +359,7 @@ export default function AdminLeadInboxPage() {
                 setStatusFilter(e.target.value as "all" | LeadStatus)
               }
               aria-label="Filter by pipeline stage"
-              className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white text-slate-800"
+              className="px-3.5 py-1.5 rounded-full border border-white bg-white/90 text-xs font-semibold text-slate-800 shadow-2xs"
             >
               <option value="all">All Stages</option>
               {STATUS_OPTIONS.map((st) => (
@@ -366,34 +371,34 @@ export default function AdminLeadInboxPage() {
           </div>
         </div>
 
-        {/* Lead Table / Cards */}
-        <div className="space-y-3">
+        {/* Frosted Glass Lead Rows */}
+        <div className="space-y-3.5">
           {filtered.map((lead) => (
             <div
               key={lead.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              className="glass-pane rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 border border-white text-slate-700">
                     {lead.confirmationId}
                   </span>
                   <h3 className="font-display text-xl font-bold text-[#0A1F3C]">
                     {lead.name}
                   </h3>
                   {lead.isDemoSeed && (
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
                       Sample Record
                     </span>
                   )}
                   {lead.insuranceClaim && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/12 text-amber-800 border border-amber-500/25">
                       <CloudHail className="w-3 h-3" />
                       Storm Claim
                     </span>
                   )}
                   {lead.financingInterest && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-800 border border-emerald-500/25">
                       <CreditCard className="w-3 h-3" />
                       Financing
                     </span>
@@ -419,7 +424,7 @@ export default function AdminLeadInboxPage() {
                 </div>
 
                 {lead.notes && (
-                  <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 mt-2">
+                  <p className="text-xs text-slate-600 bg-white/60 rounded-xl px-3.5 py-2 border border-white mt-2">
                     {lead.notes}
                   </p>
                 )}
@@ -430,7 +435,7 @@ export default function AdminLeadInboxPage() {
                   href={lead.googleCalendarUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#0A1F3C]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-white text-xs font-bold text-[#0A1F3C] shadow-2xs"
                 >
                   <Calendar className="w-3.5 h-3.5 text-[#EA580C]" />
                   <span>Calendar</span>
@@ -445,7 +450,7 @@ export default function AdminLeadInboxPage() {
                     onChange={(e) =>
                       updateStatus(lead, e.target.value as LeadStatus)
                     }
-                    className={`px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-full border text-xs font-bold cursor-pointer ${
                       STATUS_STYLES[lead.status]
                     }`}
                   >

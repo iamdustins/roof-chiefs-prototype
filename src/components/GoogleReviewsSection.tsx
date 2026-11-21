@@ -50,13 +50,18 @@ export function GoogleReviewsSection() {
 
   return (
     <div className="space-y-10">
-      {/* Google Summary Card */}
-      <div className="rounded-2xl bg-[#0A1F3C] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-          <div className="bg-white rounded-2xl p-4 inline-flex items-center gap-3.5 text-slate-900 shadow-md self-start">
+      {/* Smoked Glass Google 4.9★ Summary Ribbon */}
+      <div className="glass-pane-dark rounded-3xl p-6 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-[#EA580C]/20 blur-3xl pointer-events-none"
+        />
+
+        <div className="relative flex flex-col sm:flex-row sm:items-center gap-6">
+          <div className="bg-white/95 backdrop-blur-md rounded-2xl p-4 inline-flex items-center gap-3.5 text-slate-900 shadow-lg border border-white self-start">
             <GoogleGMark />
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Google Reviews
               </div>
               <div className="flex items-baseline gap-1.5">
@@ -70,19 +75,21 @@ export function GoogleReviewsSection() {
             </div>
           </div>
 
+          <div aria-hidden="true" className="hidden sm:block glass-divider-v-dark h-14 my-auto" />
+
           <div className="space-y-1.5">
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Star
                   key={n}
-                  className="w-5 h-5 text-amber-400 fill-amber-400"
+                  className="w-4 h-4 text-amber-400 fill-amber-400"
                 />
               ))}
               <span className="ml-2 text-sm font-bold text-white">
                 Rated {BRAND.googleRating}★ Across Texas
               </span>
             </div>
-            <p className="text-sm text-slate-300 max-w-xl">
+            <p className="text-sm text-slate-300 max-w-xl leading-relaxed">
               Homeowners and property managers highlight spotless magnetic nail
               cleanups, honest insurance claim documentation, and transparent
               project timelines.
@@ -90,21 +97,21 @@ export function GoogleReviewsSection() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 shrink-0">
+        <div className="relative flex flex-wrap gap-3 shrink-0">
           <a
             href={BRAND.social.googleReviewsSearch}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-white text-xs sm:text-sm font-semibold transition-colors"
           >
             <span>Read Live on Google</span>
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-3.5 h-3.5" />
           </a>
           <a
             href={BRAND.social.googleReviewsSearch}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs sm:text-sm font-bold shadow-[0_10px_24px_-6px_rgba(234,88,12,0.5)] transition-all"
           >
             <span>Leave a Google Review</span>
           </a>
@@ -119,10 +126,10 @@ export function GoogleReviewsSection() {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? "bg-[#EA580C] text-white border-[#EA580C]"
-                  : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                  ? "bg-gradient-to-b from-[#F97316] to-[#EA580C] text-white shadow-[0_8px_18px_-6px_rgba(234,88,12,0.5)]"
+                  : "bg-white/75 backdrop-blur-md text-slate-700 border border-white hover:bg-white shadow-2xs"
               }`}
             >
               {cat}
@@ -134,12 +141,12 @@ export function GoogleReviewsSection() {
         </span>
       </div>
 
-      {/* Review Cards Grid */}
+      {/* Frosted Glass Review Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((rev) => (
           <article
             key={rev.id}
-            className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between gap-4"
+            className="glass-pane rounded-2xl p-6 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -151,52 +158,58 @@ export function GoogleReviewsSection() {
                     />
                   ))}
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] border border-orange-200">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-500/10 text-[#C2410C] border border-orange-500/20">
                   {rev.projectTag}
                 </span>
               </div>
 
-              <div className="relative">
-                <Quote className="w-5 h-5 text-slate-200 mb-1" />
+              <div>
+                <Quote className="w-5 h-5 text-slate-300 mb-1" />
                 <p className="text-sm text-slate-700 leading-relaxed">
                   &ldquo;{rev.quote}&rdquo;
                 </p>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <div>
-                <p className="font-bold text-[#0A1F3C]">{rev.author}</p>
-                <p className="text-slate-500">{rev.city}</p>
+            <div className="space-y-3">
+              <div className="glass-divider-h" />
+              <div className="flex items-center justify-between text-xs">
+                <div>
+                  <p className="font-bold text-[#0A1F3C]">{rev.author}</p>
+                  <p className="text-slate-500">{rev.city}</p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {rev.dateLabel}
+                </span>
               </div>
-              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                {rev.dateLabel}
-              </span>
             </div>
           </article>
         ))}
       </div>
 
-      {/* Commercial Property Collaborations (Clean & Typo-Free) */}
-      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EA580C] mb-2">
+      {/* Unboxed Glass-Hairline Commercial Collaborations Strip */}
+      <div className="glass-pane rounded-3xl p-6 sm:p-8">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EA580C] mb-5">
           <Building2 className="w-4 h-4" />
           <span>Trusted Commercial &amp; Multi-Family Collaborations</span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
-          {BRAND.commercialPartners.map((partner) => (
-            <div
-              key={partner.name}
-              className="bg-white rounded-xl p-5 border border-slate-200/80"
-            >
-              <h4 className="font-display text-xl font-bold text-[#0A1F3C]">
-                {partner.name}
-              </h4>
-              <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                {partner.scope}
-              </p>
-            </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-6 md:gap-7 items-stretch">
+          {BRAND.commercialPartners.map((partner, idx) => (
+            <React.Fragment key={partner.name}>
+              <div className="py-1">
+                <h4 className="font-display text-xl font-bold text-[#0A1F3C]">
+                  {partner.name}
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  {partner.scope}
+                </p>
+              </div>
+              {idx < BRAND.commercialPartners.length - 1 && (
+                <div aria-hidden="true" className="hidden md:block glass-divider-v" />
+              )}
+            </React.Fragment>
           ))}
         </div>
       </div>

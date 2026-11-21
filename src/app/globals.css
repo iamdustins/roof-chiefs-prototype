@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f3f6fa;
   --foreground: #0f172a;
   --navy-deep: #0a1f3c;
   --navy-steel: #13315c;
@@ -30,4 +30,167 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+/* Atmospheric Ambient Canvases so frosted glass visibly refracts light & depth */
+.ambient-canvas {
+  background-color: #f3f6fa;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 12% 8%, rgba(234, 88, 12, 0.065), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 88% 22%, rgba(14, 116, 144, 0.055), transparent 65%),
+    radial-gradient(ellipse 75% 55% at 50% 92%, rgba(10, 31, 60, 0.05), transparent 70%),
+    linear-gradient(to right, rgba(10, 31, 60, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 31, 60, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+.ambient-dark {
+  background-color: #061326;
+  background-image:
+    radial-gradient(ellipse 55% 60% at 18% 15%, rgba(234, 88, 12, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 60% at 86% 80%, rgba(56, 189, 248, 0.11), transparent 65%),
+    linear-gradient(180deg, #07162c 0%, #051021 100%);
+}
+
+/* Light Frosted Architectural Glass Surface */
+.glass-pane {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.48) 100%
+  );
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 24px 56px -24px rgba(10, 31, 60, 0.18),
+    0 4px 16px -4px rgba(10, 31, 60, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+/* Smoked Translucent Dark Glass Surface */
+.glass-pane-dark {
+  background: linear-gradient(
+    145deg,
+    rgba(13, 34, 64, 0.72) 0%,
+    rgba(6, 19, 38, 0.54) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 28px 64px -22px rgba(3, 10, 22, 0.58),
+    0 8px 24px -8px rgba(3, 10, 22, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Horizontal Refractive Glass Hairline Dividers */
+.glass-divider-h {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(10, 31, 60, 0.14) 20%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(10, 31, 60, 0.14) 80%,
+    transparent 100%
+  );
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 10px -2px rgba(10, 31, 60, 0.08);
+}
+
+.glass-divider-h-dark {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0.14) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Vertical Refractive Glass Hairline Dividers */
+.glass-divider-v {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(10, 31, 60, 0.14) 20%,
+    rgba(10, 31, 60, 0.16) 50%,
+    rgba(10, 31, 60, 0.14) 80%,
+    transparent 100%
+  );
+  box-shadow:
+    1px 0 0 rgba(255, 255, 255, 0.9),
+    3px 0 8px -2px rgba(10, 31, 60, 0.07);
+}
+
+.glass-divider-v-dark {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 20%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.16) 80%,
+    transparent 100%
+  );
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.38);
+}
+
+/* Sleek Architectural Glass Range Slider */
+.glass-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    rgba(234, 88, 12, 0.25) 0%,
+    rgba(10, 31, 60, 0.16) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 1px 2px rgba(10, 31, 60, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+.glass-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, #fb923c 0%, #ea580c 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 6px 16px rgba(234, 88, 12, 0.45),
+    0 2px 4px rgba(10, 31, 60, 0.2);
+  transition: transform 0.15s ease;
+}
+
+.glass-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.glass-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, #fb923c 0%, #ea580c 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 6px 16px rgba(234, 88, 12, 0.45),
+    0 2px 4px rgba(10, 31, 60, 0.2);
 }

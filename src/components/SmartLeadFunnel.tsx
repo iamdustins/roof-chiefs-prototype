@@ -187,10 +187,10 @@ export function SmartLeadFunnel({
 
   if (submittedLead) {
     return (
-      <div className="rounded-3xl bg-white border-2 border-emerald-500/40 shadow-2xl p-6 sm:p-10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+      <div className="glass-pane rounded-3xl p-6 sm:p-10 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div>
@@ -225,8 +225,10 @@ export function SmartLeadFunnel({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
+        <div className="glass-divider-h" />
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-5 text-sm items-stretch">
+          <div className="py-1">
             <p className="text-xs font-bold uppercase text-slate-400">
               Property &amp; Service
             </p>
@@ -235,7 +237,10 @@ export function SmartLeadFunnel({
             </p>
             <p className="text-xs text-slate-600 mt-1">{submittedLead.address}</p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
+
+          <div aria-hidden="true" className="hidden md:block glass-divider-v" />
+
+          <div className="py-1">
             <p className="text-xs font-bold uppercase text-slate-400">
               Preferred Window
             </p>
@@ -246,7 +251,10 @@ export function SmartLeadFunnel({
               {submittedLead.preferredWindow}
             </p>
           </div>
-          <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
+
+          <div aria-hidden="true" className="hidden md:block glass-divider-v" />
+
+          <div className="py-1">
             <p className="text-xs font-bold uppercase text-slate-400">
               Direct Branch Line
             </p>
@@ -263,13 +271,14 @@ export function SmartLeadFunnel({
           </div>
         </div>
 
-        {/* Google Calendar + Lead Inbox Pitch Action */}
-        <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+        <div className="glass-divider-h" />
+
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
           <a
             href={submittedLead.googleCalendarUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0A1F3C] hover:bg-[#13315C] text-white text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0A1F3C] hover:bg-[#13315C] text-white text-sm font-bold shadow-md transition-colors"
           >
             <Calendar className="w-4 h-4 text-orange-400" />
             <span>Add Inspection to Google Calendar</span>
@@ -277,7 +286,7 @@ export function SmartLeadFunnel({
 
           <Link
             href="/admin"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(234,88,12,0.5)] transition-all"
           >
             <Sparkles className="w-4 h-4" />
             <span>View Live in Lead Command Center →</span>
@@ -290,10 +299,10 @@ export function SmartLeadFunnel({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
+      className="glass-pane rounded-3xl overflow-hidden"
     >
-      {/* Top Progress Header */}
-      <div className="bg-[#0A1F3C] text-white px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Smoked Glass Step Header */}
+      <div className="ambient-dark text-white px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-orange-300">
             30-Second Smart Estimate Funnel
@@ -310,12 +319,12 @@ export function SmartLeadFunnel({
               key={num}
               type="button"
               onClick={() => setStep(num as 1 | 2 | 3)}
-              className={`w-9 h-9 rounded-full text-xs font-bold flex items-center justify-center transition-colors cursor-pointer ${
+              className={`w-9 h-9 rounded-full text-xs font-bold flex items-center justify-center transition-all cursor-pointer border ${
                 step === num
-                  ? "bg-[#EA580C] text-white"
+                  ? "bg-[#EA580C] border-orange-300 text-white shadow-[0_0_16px_rgba(234,88,12,0.6)]"
                   : step > num
-                  ? "bg-emerald-500 text-white"
-                  : "bg-white/15 text-slate-300"
+                  ? "bg-emerald-500 border-emerald-300 text-white"
+                  : "bg-white/10 border-white/20 text-slate-300"
               }`}
             >
               {step > num ? "✓" : num}
@@ -323,6 +332,8 @@ export function SmartLeadFunnel({
           ))}
         </div>
       </div>
+
+      <div className="glass-divider-h-dark" />
 
       <div className="p-6 sm:p-8 space-y-6">
         {/* STEP 1 */}
@@ -343,10 +354,10 @@ export function SmartLeadFunnel({
                         setServiceOverride(item.slug);
                         setSelectedService(item.slug);
                       }}
-                      className={`text-left p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                      className={`text-left p-4 rounded-2xl transition-all cursor-pointer ${
                         active
-                          ? "border-[#EA580C] bg-orange-50/70 shadow-sm"
-                          : "border-slate-200 hover:border-slate-300 bg-white"
+                          ? "bg-white border-2 border-[#EA580C] shadow-[0_14px_30px_-10px_rgba(234,88,12,0.28)]"
+                          : "bg-white/60 hover:bg-white/90 border border-white shadow-2xs"
                       }`}
                     >
                       <div className="font-display text-xl font-bold uppercase text-[#0A1F3C]">
@@ -361,9 +372,11 @@ export function SmartLeadFunnel({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="glass-divider-h" />
+
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-5 items-center">
               {/* Residential vs Commercial */}
-              <div className="rounded-xl bg-slate-50 p-4 border border-slate-200">
+              <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                   Property Type
                 </p>
@@ -373,10 +386,10 @@ export function SmartLeadFunnel({
                       key={type}
                       type="button"
                       onClick={() => setPropertyType(type)}
-                      className={`py-2.5 px-3 rounded-lg text-sm font-bold border transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                      className={`py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                         propertyType === type
-                          ? "bg-[#0A1F3C] text-white border-[#0A1F3C]"
-                          : "bg-white text-slate-700 border-slate-200"
+                          ? "bg-[#0A1F3C] text-white shadow-md"
+                          : "bg-white/75 text-slate-700 border border-white shadow-2xs"
                       }`}
                     >
                       <Home className="w-4 h-4" />
@@ -386,8 +399,10 @@ export function SmartLeadFunnel({
                 </div>
               </div>
 
+              <div aria-hidden="true" className="hidden sm:block glass-divider-v h-14" />
+
               {/* Storm / Hail Insurance Toggle */}
-              <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-sm font-bold text-[#0A1F3C] inline-flex items-center gap-1.5">
                     <CloudHail className="w-4 h-4 text-[#EA580C]" />
@@ -402,10 +417,10 @@ export function SmartLeadFunnel({
                   role="switch"
                   aria-checked={insuranceClaim}
                   onClick={() => setInsuranceClaim((v) => !v)}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 ${
                     insuranceClaim
-                      ? "bg-[#EA580C] text-white border-[#EA580C]"
-                      : "bg-white text-slate-700 border-slate-300"
+                      ? "bg-[#EA580C] text-white shadow-md"
+                      : "bg-white/80 text-slate-700 border border-white shadow-2xs"
                   }`}
                 >
                   {insuranceClaim ? "Yes — Storm Check" : "No / Unsure"}
@@ -417,7 +432,7 @@ export function SmartLeadFunnel({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(234,88,12,0.5)] transition-all cursor-pointer"
               >
                 <span>Next: Property Address &amp; Window</span>
                 <ArrowRight className="w-4 h-4" />
@@ -453,7 +468,7 @@ export function SmartLeadFunnel({
                       if (selectedProperty) setSelectedProperty(null);
                     }}
                     placeholder="Street address, city, or TX ZIP..."
-                    className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                    className="w-full pl-10 pr-10 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                   />
                   {lookupBusy && (
                     <Loader2 className="w-4 h-4 animate-spin text-[#EA580C] absolute right-3.5 top-3.5" />
@@ -461,7 +476,7 @@ export function SmartLeadFunnel({
                 </div>
 
                 {addressSuggestions.length > 0 && (
-                  <ul className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-20 max-h-52 overflow-y-auto divide-y divide-slate-100">
+                  <ul className="absolute left-0 right-0 mt-1 bg-white/95 backdrop-blur-xl border border-white rounded-xl shadow-xl z-20 max-h-52 overflow-y-auto divide-y divide-slate-100">
                     {addressSuggestions.map((item) => (
                       <li key={item.id}>
                         <button
@@ -507,7 +522,7 @@ export function SmartLeadFunnel({
                   id="funnel-branch"
                   value={branchId}
                   onChange={(e) => setBranchOverride(e.target.value as BranchId)}
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="w-full px-3.5 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 >
                   {BRANCHES.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -531,7 +546,7 @@ export function SmartLeadFunnel({
                   type="date"
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="w-full px-3.5 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 />
               </div>
 
@@ -546,7 +561,7 @@ export function SmartLeadFunnel({
                   id="funnel-window"
                   value={preferredWindow}
                   onChange={(e) => setPreferredWindow(e.target.value)}
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="w-full px-3.5 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 >
                   {TIME_WINDOWS.map((win) => (
                     <option key={win} value={win}>
@@ -561,7 +576,7 @@ export function SmartLeadFunnel({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/75 border border-white text-sm font-semibold text-slate-700 hover:bg-white cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
@@ -569,7 +584,7 @@ export function SmartLeadFunnel({
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(234,88,12,0.5)] transition-all cursor-pointer"
               >
                 <span>Next: Contact Info</span>
                 <ArrowRight className="w-4 h-4" />
@@ -596,7 +611,7 @@ export function SmartLeadFunnel({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John & Maria Garcia"
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="w-full px-3.5 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 />
               </div>
 
@@ -614,7 +629,7 @@ export function SmartLeadFunnel({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="(210) 555-0199"
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="w-full px-3.5 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 />
               </div>
 
@@ -631,7 +646,7 @@ export function SmartLeadFunnel({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                  className="w-full px-3.5 py-3 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
                 />
               </div>
             </div>
@@ -649,11 +664,11 @@ export function SmartLeadFunnel({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Any active leaks, shingle/metal preference, gate code, or storm date..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-white bg-white/85 shadow-[inset_0_2px_6px_rgba(10,31,60,0.06)] text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
               />
             </div>
 
-            <label className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <label className="flex items-start gap-3 p-4 rounded-2xl bg-white/60 border border-white cursor-pointer">
               <input
                 type="checkbox"
                 checked={wantFinancing}
@@ -684,7 +699,7 @@ export function SmartLeadFunnel({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/75 border border-white text-sm font-semibold text-slate-700 hover:bg-white cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
@@ -694,7 +709,7 @@ export function SmartLeadFunnel({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] disabled:opacity-60 text-white text-sm font-bold shadow-md transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] disabled:opacity-60 text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(234,88,12,0.5)] transition-all cursor-pointer"
                 >
                   {submitting ? (
                     <>

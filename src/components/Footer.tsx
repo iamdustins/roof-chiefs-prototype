@@ -4,12 +4,15 @@ import { BRAND, BRANCHES, SERVICES } from "@/data/roofChiefs";
 
 export function Footer() {
   return (
-    <footer className="bg-[#0A1F3C] text-slate-200 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Brand Column with Exact Logo on Crisp White Card */}
+    <footer className="ambient-dark text-slate-200 relative overflow-hidden">
+      {/* Top Specular Glass Edge */}
+      <div className="glass-divider-h-dark" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.2fr_auto_0.85fr_auto_1fr_auto_1fr] gap-8 lg:gap-7 items-stretch">
+          {/* Brand Column with Exact Logo on Frosted White Badge */}
           <div className="space-y-4">
-            <div className="inline-block bg-white rounded-xl px-4 py-2.5 shadow-sm">
+            <div className="inline-block rounded-2xl bg-white/95 backdrop-blur-md px-4 py-2.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)] border border-white">
               <img
                 src="/images/roof-chiefs-logo.jpg"
                 alt="Roof Chiefs TX Inc Logo"
@@ -18,24 +21,26 @@ export function Footer() {
             </div>
             <p className="text-sm text-slate-300 leading-relaxed">
               3x Voted <em>San Antonio Current</em> Best Roofing (2023, 2024 &amp;
-              2026). Full-service Texas roofing, solar integration, siding, and
-              seamless gutters backed by a $25,000 workmanship guarantee.
+              2026). Roofing, solar integration, siding, and seamless gutters
+              backed by a $25,000 workmanship guarantee.
             </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-white">
+            <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 border border-white/15 text-white">
                 <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                 4.9 Google Rating
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/10 text-xs font-semibold text-white">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 border border-white/15 text-white">
                 <ShieldCheck className="w-3.5 h-3.5 text-orange-400" />
                 BBB A+ • $25K Guarantee
               </span>
             </div>
           </div>
 
+          <div aria-hidden="true" className="hidden lg:block glass-divider-v-dark" />
+
           {/* Services Links */}
           <div>
-            <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white mb-4">
+            <h3 className="font-display text-lg font-bold uppercase tracking-wider text-white mb-4">
               Exterior Services
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -62,15 +67,17 @@ export function Footer() {
                   href="/admin"
                   className="text-orange-300 hover:text-orange-200 font-medium transition-colors"
                 >
-                  Lead Command Center (Client Demo)
+                  Lead Command Center (Demo)
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Verified Texas Phone Directory (Fixes old Cuero 713 mismatch) */}
+          <div aria-hidden="true" className="hidden lg:block glass-divider-v-dark" />
+
+          {/* Verified Texas Phone Directory */}
           <div>
-            <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white mb-4">
+            <h3 className="font-display text-lg font-bold uppercase tracking-wider text-white mb-4">
               Texas Service Areas
             </h3>
             <ul className="space-y-3 text-sm">
@@ -90,23 +97,26 @@ export function Footer() {
                       <Phone className="w-3 h-3" />
                       {branch.phoneDisplay}
                     </a>
-                    {branch.secondaryPhoneDisplay && branch.secondaryPhoneHref && (
-                      <a
-                        href={branch.secondaryPhoneHref}
-                        className="hover:text-white"
-                      >
-                        / {branch.secondaryPhoneDisplay}
-                      </a>
-                    )}
+                    {branch.secondaryPhoneDisplay &&
+                      branch.secondaryPhoneHref && (
+                        <a
+                          href={branch.secondaryPhoneHref}
+                          className="hover:text-white"
+                        >
+                          / {branch.secondaryPhoneDisplay}
+                        </a>
+                      )}
                   </div>
                 </li>
               ))}
             </ul>
           </div>
 
+          <div aria-hidden="true" className="hidden lg:block glass-divider-v-dark" />
+
           {/* Headquarters & Hours */}
           <div>
-            <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white mb-4">
+            <h3 className="font-display text-lg font-bold uppercase tracking-wider text-white mb-4">
               San Antonio HQ &amp; Hours
             </h3>
             <div className="space-y-3 text-sm text-slate-300">
@@ -126,7 +136,8 @@ export function Footer() {
                 <Mail className="w-4 h-4 text-[#EA580C] shrink-0" />
                 <span>{BRAND.email}</span>
               </a>
-              <div className="pt-2 border-t border-slate-800 space-y-1 text-xs text-slate-400">
+              <div className="glass-divider-h-dark my-3" />
+              <div className="space-y-1 text-xs text-slate-400">
                 <p>{BRAND.hours.weekday}</p>
                 <p>{BRAND.hours.saturday}</p>
                 <p className="text-orange-300 font-medium">{BRAND.hours.sunday}</p>
@@ -138,7 +149,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="glass-divider-h-dark mt-12 mb-6" />
+
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
             © 2026 {BRAND.legalName}. Independently Owned Website Architecture
             Demo.

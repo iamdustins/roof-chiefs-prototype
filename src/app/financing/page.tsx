@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import React from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -38,16 +39,37 @@ const FINANCING_FAQS = [
   },
 ];
 
+const PLANS = [
+  {
+    icon: Clock,
+    title: "12-Month Promo Options",
+    detail:
+      "Same-as-cash style promotional options let you install immediately while keeping cash liquid until funds or insurance claim checks settle.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Fixed Monthly Plans",
+    detail:
+      "Predictable 5-, 10-, and 12-year terms with zero prepayment penalties make standing-seam metal or roof + solar upgrades comfortable.",
+  },
+  {
+    icon: Sparkles,
+    title: "Lender Portal Ready",
+    detail:
+      "Ready for direct 1-click integration with Roof Chiefs' preferred lender link (e.g., Hearth, GoodLeap, or Enhancify) as soon as connected.",
+  },
+];
+
 export default function FinancingPage() {
   return (
-    <div>
+    <div className="ambient-canvas">
       <JsonLdSchema
         faqs={FINANCING_FAQS}
         pageTitle="Roofing & Exterior Financing | Roof Chiefs TX"
         pageUrl={`${BRAND.domain}/financing`}
       />
 
-      <section className="bg-[#0A1F3C] text-white py-14 sm:py-18">
+      <section className="ambient-dark text-white py-14 sm:py-18 relative">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <Link
             href="/"
@@ -57,8 +79,8 @@ export default function FinancingPage() {
             <span>Back to Home</span>
           </Link>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EA580C] text-xs font-bold uppercase tracking-wider text-white">
-            <CreditCard className="w-3.5 h-3.5" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-wider text-orange-300 ml-3">
+            <CreditCard className="w-3.5 h-3.5 text-[#EA580C]" />
             Flexible Payment Options
           </span>
 
@@ -73,72 +95,68 @@ export default function FinancingPage() {
             $25,000 Good Contractors Guarantee.
           </p>
         </div>
+        <div className="glass-divider-h-dark absolute bottom-0 left-0 right-0" />
       </section>
 
-      <section className="py-14 bg-[#F8FAFC] border-b border-slate-200">
+      <section className="py-14 sm:py-18">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <FinancingCalculator />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
-              <Clock className="w-6 h-6 text-[#EA580C]" />
-              <h2 className="font-display text-2xl font-bold uppercase text-[#0A1F3C]">
-                12-Month Promo Options
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Same-as-cash style promotional options let you get your roof
-                installed immediately while keeping cash liquid until funds or
-                claim checks settle.
-              </p>
+          <div className="glass-pane rounded-3xl p-6 sm:p-8">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] gap-6 md:gap-7 items-stretch">
+              {PLANS.map((plan, idx) => {
+                const Icon = plan.icon;
+                return (
+                  <React.Fragment key={plan.title}>
+                    <div className="space-y-2.5 py-1">
+                      <Icon className="w-6 h-6 text-[#EA580C]" />
+                      <h2 className="font-display text-2xl font-bold uppercase text-[#0A1F3C]">
+                        {plan.title}
+                      </h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        {plan.detail}
+                      </p>
+                    </div>
+                    {idx < PLANS.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="hidden md:block glass-divider-v"
+                      />
+                    )}
+                  </React.Fragment>
+                );
+              })}
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
-              <ShieldCheck className="w-6 h-6 text-[#EA580C]" />
-              <h2 className="font-display text-2xl font-bold uppercase text-[#0A1F3C]">
-                Fixed Monthly Plans
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Predictable 5-, 10-, and 12-year terms with zero prepayment
-                penalties make standing-seam metal or roof + solar upgrades
-                affordable.
-              </p>
-            </div>
+            <div className="glass-divider-h my-6" />
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-2.5">
-              <Sparkles className="w-6 h-6 text-[#EA580C]" />
-              <h2 className="font-display text-2xl font-bold uppercase text-[#0A1F3C]">
-                Lender Portal Ready
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Ready for direct 1-click integration with Roof Chiefs&apos;
-                preferred lender link (e.g., Hearth, GoodLeap, or Enhancify) as
-                soon as your team connects it.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold text-[#0A1F3C]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  Covers Full Replacements &amp; Deductibles
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  Visa, Mastercard, Discover &amp; Cash Also Accepted
+                </span>
+              </div>
+              <a
+                href={BRAND.primaryPhoneHref}
+                className="text-sm font-bold text-[#EA580C] hover:underline"
+              >
+                Questions? Call {BRAND.primaryPhoneDisplay}
+              </a>
             </div>
-          </div>
-
-          <div className="rounded-2xl bg-white border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold text-[#0A1F3C]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Covers Full Replacements &amp; Deductibles
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Visa, Mastercard, Discover &amp; Cash Also Accepted
-              </span>
-            </div>
-            <a
-              href={BRAND.primaryPhoneHref}
-              className="text-sm font-bold text-[#EA580C] hover:underline"
-            >
-              Questions? Call {BRAND.primaryPhoneDisplay}
-            </a>
           </div>
         </div>
       </section>
 
-      <section className="py-14 bg-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-divider-h" />
+      </div>
+
+      <section className="py-14">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl font-extrabold uppercase text-[#0A1F3C] mb-5">
             Financing Questions Answered
@@ -147,10 +165,11 @@ export default function FinancingPage() {
         </div>
       </section>
 
-      <section
-        id="free-inspection"
-        className="py-16 bg-[#F8FAFC] border-t border-slate-200"
-      >
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-divider-h" />
+      </div>
+
+      <section id="free-inspection" className="py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <SmartLeadFunnel />
         </div>

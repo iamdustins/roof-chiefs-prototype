@@ -131,32 +131,32 @@ export function ChiefAiDrawer() {
 
   return (
     <>
-      {/* Unobtrusive Minimized Pill Button (Replaces Cluttered 7-Button Thryv Stack) */}
+      {/* Sleek Smoked-Glass Floating Pill */}
       {!aiDrawerOpen && (
         <button
           type="button"
           onClick={() => setAiDrawerOpen(true)}
           aria-label="Open Chief AI Roofing Advisor"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#0A1F3C] hover:bg-[#13315C] text-white shadow-2xl border border-white/20 transition-transform hover:scale-[1.03] cursor-pointer"
+          className="fixed bottom-5 right-5 z-40 glass-pane-dark inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full text-white transition-transform hover:scale-[1.03] cursor-pointer"
         >
-          <span className="w-7 h-7 rounded-full bg-[#EA580C] flex items-center justify-center">
+          <span className="w-7 h-7 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] flex items-center justify-center shadow-[0_0_16px_rgba(234,88,12,0.55)]">
             <Sparkles className="w-4 h-4 text-white" />
           </span>
           <span className="text-sm font-bold pr-1">Ask Chief AI</span>
         </button>
       )}
 
-      {/* Clean Slide-Over Chat Drawer */}
+      {/* Translucent Frosted Slide-Over Chat Drawer */}
       {aiDrawerOpen && (
         <div
           role="dialog"
           aria-label="Chief AI Texas Exterior Advisor"
-          className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] h-[540px] max-h-[82vh] z-50 bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+          className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] h-[540px] max-h-[82vh] z-50 glass-pane rounded-3xl flex flex-col overflow-hidden"
         >
-          {/* Header */}
-          <div className="bg-[#0A1F3C] text-white px-4 py-3.5 flex items-center justify-between">
+          {/* Smoked Glass Header */}
+          <div className="ambient-dark text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#EA580C] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] flex items-center justify-center shadow-md">
                 <Bot className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -164,7 +164,7 @@ export function ChiefAiDrawer() {
                   <span className="font-display text-lg font-bold uppercase tracking-wide">
                     Chief AI Advisor
                   </span>
-                  <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                     Online
                   </span>
                 </div>
@@ -177,14 +177,16 @@ export function ChiefAiDrawer() {
               type="button"
               onClick={() => setAiDrawerOpen(false)}
               aria-label="Close Chief AI Advisor"
-              className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+              className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/15 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
+          <div className="glass-divider-h-dark" />
+
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-white/45">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -195,8 +197,8 @@ export function ChiefAiDrawer() {
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
                     msg.role === "user"
-                      ? "bg-[#EA580C] text-white rounded-br-sm"
-                      : "bg-white text-slate-800 border border-slate-200 shadow-xs rounded-bl-sm"
+                      ? "bg-gradient-to-b from-[#F97316] to-[#EA580C] text-white rounded-br-sm shadow-md"
+                      : "bg-white/88 backdrop-blur-md text-slate-800 border border-white shadow-sm rounded-bl-sm"
                   }`}
                 >
                   {msg.content.replace(/\*\*/g, "")}
@@ -211,7 +213,7 @@ export function ChiefAiDrawer() {
                             key={act.label}
                             href="/financing"
                             onClick={() => setAiDrawerOpen(false)}
-                            className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-50 text-[#C2410C] border border-orange-200 hover:bg-orange-100"
+                            className="text-[11px] font-bold px-3 py-1 rounded-full bg-orange-50/90 text-[#C2410C] border border-orange-200 hover:bg-orange-100"
                           >
                             {act.label} →
                           </Link>
@@ -222,7 +224,7 @@ export function ChiefAiDrawer() {
                           <a
                             key={act.label}
                             href={act.payload}
-                            className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200 text-[#0A1F3C] hover:bg-slate-300"
+                            className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/85 text-[#0A1F3C] border border-white shadow-2xs hover:bg-white"
                           >
                             {act.label}
                           </a>
@@ -237,7 +239,7 @@ export function ChiefAiDrawer() {
                               service: (act.payload as "roofing") ?? "roofing",
                             })
                           }
-                          className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0A1F3C] text-white hover:bg-[#13315C] cursor-pointer"
+                          className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#0A1F3C] text-white hover:bg-[#13315C] cursor-pointer"
                         >
                           {act.label}
                         </button>
@@ -259,13 +261,13 @@ export function ChiefAiDrawer() {
 
           {/* Starter Prompt Chips */}
           {messages.length <= 2 && (
-            <div className="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
+            <div className="px-3 py-2 bg-white/65 border-t border-white flex gap-1.5 overflow-x-auto">
               {STARTER_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => sendMessage(prompt)}
-                  className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-700 hover:text-[#C2410C] transition-colors cursor-pointer"
+                  className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/85 hover:bg-orange-50 text-slate-700 hover:text-[#C2410C] border border-white shadow-2xs transition-colors cursor-pointer"
                 >
                   {prompt}
                 </button>
@@ -279,7 +281,7 @@ export function ChiefAiDrawer() {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="p-3 bg-white border-t border-slate-200 flex items-center gap-2"
+            className="p-3 bg-white/80 backdrop-blur-md border-t border-white flex items-center gap-2"
           >
             <MessageSquareText className="w-4 h-4 text-slate-400 shrink-0 hidden sm:block" />
             <input
@@ -287,13 +289,13 @@ export function ChiefAiDrawer() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about hail, metal, solar, or financing..."
-              className="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
+              className="flex-1 text-sm px-3.5 py-2 rounded-full border border-white bg-white/95 shadow-[inset_0_1px_4px_rgba(10,31,60,0.08)] text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="p-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] disabled:opacity-50 text-white cursor-pointer"
+              className="p-2.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] disabled:opacity-50 text-white shadow-md cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>

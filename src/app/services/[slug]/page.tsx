@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -44,15 +45,15 @@ export default async function ServiceDetailPage({
   }
 
   return (
-    <div>
+    <div className="ambient-canvas">
       <JsonLdSchema
         faqs={service.faqs}
         pageTitle={service.seoTitle}
         pageUrl={`${BRAND.domain}/services/${service.slug}`}
       />
 
-      {/* Hero Band */}
-      <section className="bg-[#0A1F3C] text-white py-14 sm:py-20">
+      {/* Smoked Glass Hero Band */}
+      <section className="ambient-dark text-white py-14 sm:py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -64,7 +65,7 @@ export default async function ServiceDetailPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#EA580C] text-xs font-bold uppercase tracking-wider text-white">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-wider text-orange-300">
                 {service.name}
               </span>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-tight">
@@ -77,14 +78,14 @@ export default async function ServiceDetailPage({
               <div className="flex flex-wrap gap-3 pt-2">
                 <a
                   href="#free-inspection"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold shadow-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-[0_12px_28px_-6px_rgba(234,88,12,0.55)] transition-all"
                 >
                   <span>Request Free {service.shortName} Inspection</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <Link
                   href="/financing"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-white text-sm font-semibold transition-colors"
                 >
                   <Calculator className="w-4 h-4 text-orange-300" />
                   <span>{service.startingEstimate}</span>
@@ -93,33 +94,43 @@ export default async function ServiceDetailPage({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden shadow-2xl border border-white/15 aspect-[16/10]">
-                <img
-                  src={service.image}
-                  alt={service.imageAlt}
-                  className="w-full h-full object-cover"
-                />
+              <div className="glass-pane-dark p-2 rounded-[26px]">
+                <div className="rounded-[18px] overflow-hidden aspect-[16/10]">
+                  <img
+                    src={service.image}
+                    alt={service.imageAlt}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <div className="glass-divider-h-dark absolute bottom-0 left-0 right-0" />
       </section>
 
-      {/* Texas Specs & Systems */}
-      <section className="py-16 bg-white">
+      {/* Highlights Ribbon + Systems */}
+      <section className="py-14 sm:py-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {service.highlights.map((item) => (
-              <div
-                key={item}
-                className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 flex items-start gap-2.5"
-              >
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                <span className="text-sm font-semibold text-[#0A1F3C]">
-                  {item}
-                </span>
-              </div>
-            ))}
+          <div className="glass-pane rounded-3xl p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-5 items-stretch">
+              {service.highlights.map((item, idx) => (
+                <React.Fragment key={item}>
+                  <div className="flex items-start gap-2.5 py-1">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <span className="text-sm font-semibold text-[#0A1F3C]">
+                      {item}
+                    </span>
+                  </div>
+                  {idx < service.highlights.length - 1 && (
+                    <div
+                      aria-hidden="true"
+                      className="hidden lg:block glass-divider-v"
+                    />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
           </div>
 
           <div>
@@ -133,12 +144,13 @@ export default async function ServiceDetailPage({
               {service.systems.map((sys) => (
                 <div
                   key={sys.title}
-                  className="rounded-2xl border border-slate-200 p-6 bg-white shadow-2xs"
+                  className="glass-pane rounded-2xl p-6 hover:-translate-y-0.5 transition-transform"
                 >
                   <h3 className="font-display text-2xl font-bold uppercase text-[#0A1F3C]">
                     {sys.title}
                   </h3>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                  <div className="glass-divider-h my-3" />
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {sys.detail}
                   </p>
                 </div>
@@ -146,8 +158,8 @@ export default async function ServiceDetailPage({
             </div>
           </div>
 
-          {/* Direct Financing & Guarantee Banner */}
-          <div className="rounded-2xl bg-[#0A1F3C] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          {/* Smoked Glass Financing & Guarantee Callout */}
+          <div className="glass-pane-dark rounded-3xl p-6 sm:p-8 text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-300">
                 <ShieldCheck className="w-4 h-4" />
@@ -165,19 +177,21 @@ export default async function ServiceDetailPage({
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/financing"
-                className="px-5 py-3 rounded-xl bg-white text-[#0A1F3C] text-sm font-bold hover:bg-slate-100 transition-colors"
+                className="px-5 py-3 rounded-full bg-white/95 text-[#0A1F3C] text-sm font-bold hover:bg-white transition-colors"
               >
                 Calculate Monthly Payment
               </Link>
               <a
                 href={BRAND.primaryPhoneHref}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-lg transition-all"
               >
                 <Phone className="w-4 h-4" />
                 <span>{BRAND.primaryPhoneDisplay}</span>
               </a>
             </div>
           </div>
+
+          <div className="glass-divider-h" />
 
           {/* FAQs */}
           <div className="max-w-3xl">
@@ -192,11 +206,12 @@ export default async function ServiceDetailPage({
         </div>
       </section>
 
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-divider-h" />
+      </div>
+
       {/* Pre-Selected Funnel */}
-      <section
-        id="free-inspection"
-        className="py-16 bg-[#F8FAFC] border-t border-slate-200"
-      >
+      <section id="free-inspection" className="py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <SmartLeadFunnel defaultService={service.slug as ServiceSlug} />
         </div>
