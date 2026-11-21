@@ -45,7 +45,7 @@ export function AddressLookupHeroWidget() {
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 3) {
+    if (trimmed.length < 3 || selectedProperty?.formattedAddress === trimmed) {
       return;
     }
 
@@ -68,7 +68,7 @@ export function AddressLookupHeroWidget() {
     }, 280);
 
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, selectedProperty?.formattedAddress]);
 
   async function runQuickChip(chipQuery: string) {
     setQuery(chipQuery);
@@ -94,6 +94,7 @@ export function AddressLookupHeroWidget() {
 
   function handleSelect(item: AddressLookupResult) {
     setQuery(item.formattedAddress);
+    setResults([]);
     setDropdownOpen(false);
     setSelectedProperty({
       formattedAddress: item.formattedAddress,

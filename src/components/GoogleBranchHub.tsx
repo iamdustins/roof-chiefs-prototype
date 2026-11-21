@@ -43,7 +43,11 @@ export function GoogleBranchHub({
   const activeId =
     manualBranchId ?? selectedProperty?.branchId ?? initialBranchId;
   const branch = getBranchById(activeId);
-  const mapSrc = `https://maps.google.com/maps?q=${branch.mapsQuery}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${
+    branch.lon - 0.1
+  }%2C${branch.lat - 0.06}%2C${branch.lon + 0.1}%2C${
+    branch.lat + 0.06
+  }&layer=mapnik&marker=${branch.lat}%2C${branch.lon}`;
 
   return (
     <div className="space-y-6">
@@ -88,7 +92,7 @@ export function GoogleBranchHub({
           <div className="absolute bottom-3 left-3 right-3 sm:right-auto bg-[#0A1F3C]/95 text-white px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg flex items-center gap-2 backdrop-blur-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
             <span>
-              Google Maps Active • {branch.name}
+              Interactive Service Map • {branch.name}
             </span>
           </div>
         </div>

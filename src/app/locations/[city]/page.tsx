@@ -42,7 +42,11 @@ export default async function LocationPage({
     notFound();
   }
 
-  const mapSrc = `https://maps.google.com/maps?q=${branch.mapsQuery}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${
+    branch.lon - 0.1
+  }%2C${branch.lat - 0.06}%2C${branch.lon + 0.1}%2C${
+    branch.lat + 0.06
+  }&layer=mapnik&marker=${branch.lat}%2C${branch.lon}`;
 
   return (
     <div>
