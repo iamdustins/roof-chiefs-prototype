@@ -86,6 +86,7 @@ export default function AdminLeadInboxPage() {
       "coverageStatus",
       "mapSuggested",
       "callbackRequested",
+      "noCalls",
       "appointmentStatus",
       "assignedRepresentative",
       "leadSource",
@@ -190,7 +191,7 @@ export default function AdminLeadInboxPage() {
                 <div className="text-sm text-slate-100 mt-2 space-y-1 wrap-anywhere">
                   <p>
                     {latest.inspectionExperience === COVERAGE
-                      ? latest.phone
+                      ? latest.callbackRequested
                         ? `Callback requested by ${latest.name}`
                         : "New coverage check"
                       : `New ${latest.serviceLabel} request from ${latest.name || latest.email || latest.phone}`}{" "}
@@ -211,10 +212,17 @@ export default function AdminLeadInboxPage() {
                     </p>
                   )}
                   <p>
+                    {latest.noCalls && (
+                      <strong className="text-orange-200">
+                        No phone calls •{" "}
+                      </strong>
+                    )}
                     {latest.inspectionExperience === COVERAGE
-                      ? latest.phone
+                      ? latest.callbackRequested
                         ? `Call ${latest.phone}`
-                        : "No callback requested"
+                        : latest.noCalls
+                          ? "Address only"
+                          : "No callback requested"
                       : `Reply by ${latest.preferredContactMethod?.toLowerCase()}`}{" "}
                     • Sales follow-up{" "}
                     {latest.salesFollowUpPreference.toLowerCase()}
@@ -376,6 +384,11 @@ export default function AdminLeadInboxPage() {
                         ? "Address only"
                         : "Information inquiry")}
                   </h3>
+                  {lead.noCalls && (
+                    <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-900">
+                      No phone calls
+                    </span>
+                  )}
                   {lead.isDemoSeed && (
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
                       Sample Record
@@ -412,7 +425,14 @@ export default function AdminLeadInboxPage() {
                   ) : (
                     "No contact details yet"
                   )}
-                  {[lead.phone, lead.email].filter(Boolean).join(" • ")}
+                  {[
+                    lead.phone && lead.noCalls
+                      ? lead.phone + " (texts only)"
+                      : lead.phone,
+                    lead.email,
+                  ]
+                    .filter(Boolean)
+                    .join(" • ")}
                 </p>
                 <div className="text-xs text-slate-700 leading-relaxed">
                   <p>

@@ -32,6 +32,7 @@ import {
   INFORMATION,
   NOTIFICATIONS,
   PRESENCE,
+  VISITS,
   WINDOWS,
   createLead,
   requestSchema,
@@ -48,7 +49,7 @@ const primary =
   "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-md cursor-pointer";
 const descriptions = [
   "Meet a roofing specialist to discuss your concerns and options.",
-  "Skip the sales meeting and receive your findings digitally.",
+  "Get your report by email or text. No phone call or meeting required.",
   "Review your report first. Decide later if you’d like a consultation.",
   "Ask a question without sharing a property address or scheduling a visit.",
 ];
@@ -105,10 +106,12 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
     finishRequest,
     sessionOnlyInMemory,
   } = useLeadContext();
-  const [step, setStep] = useState(1);
+  // Keep the choice when the address is edited, even if it detaches from the coverage record.
+  const [noCalls] = useState(coverageLead?.noCalls === true);
+  const [step, setStep] = useState(noCalls ? 2 : 1);
   const [experience, setExperience] = useState<
     LeadRecord["inspectionExperience"] | null
-  >(null);
+  >(noCalls ? VISITS[1] : null);
   const [serviceOverride, setServiceOverride] = useState<ServiceSlug | null>(
     null,
   );
@@ -116,7 +119,9 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
     "Residential" | "Commercial"
   >("Residential");
   const [insuranceClaim, setInsuranceClaim] = useState(false);
-  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredDate, setPreferredDate] = useState(() =>
+    noCalls ? chicagoDate(1) : "",
+  );
   const [preferredWindow, setPreferredWindow] = useState<string>(WINDOWS[0]);
   const [presence, setPresence] = useState<string>("Unsure");
   const [notification, setNotification] = useState<string>("None");
@@ -217,6 +222,7 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
       service,
       inspectionExperience: experience,
       preferredContactMethod: contact,
+      noCalls,
       salesFollowUpPreference: followUp ? "Yes" : "No",
       email: needs.email ? email : "",
       phone: needs.phone ? phone : "",
@@ -240,7 +246,12 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
 
   const steps = info ? [1] : [1, 2];
   return (
-    <div ref={panel} tabIndex={-1} className="scroll-mt-24 outline-none">
+    <div
+      id="inspection-request-panel"
+      ref={panel}
+      tabIndex={-1}
+      className="scroll-mt-24 outline-none"
+    >
       {submitted ? (
         <div className="glass-pane rounded-3xl p-6 sm:p-10 space-y-4 text-[#0A1F3C] wrap-anywhere">
           <p className="flex items-center gap-2 text-sm font-bold text-emerald-700">
@@ -252,6 +263,7 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
           <p className="text-sm">
             {submitted.confirmationId} • {submitted.serviceLabel} •{" "}
             {submitted.preferredContactMethod} preferred
+            {submitted.noCalls && " • No phone calls"}
           </p>
           {!info && (
             <div className="rounded-xl bg-white/75 p-4 text-sm space-y-1">
@@ -493,6 +505,15 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
                     <h3 className="font-display text-xl font-bold text-[#0A1F3C]">
                       {experience}
                     </h3>
+                    {noCalls && (
+                      <p className="text-sm font-semibold text-emerald-800">
+                        No phone calls • {propertyType}{" "}
+                        {
+                          SERVICES.find((item) => item.slug === service)
+                            ?.shortName
+                        }
+                      </p>
+                    )}
                     <p className="text-sm text-slate-700 wrap-anywhere">
                       <strong>Inspection address</strong> • {address}
                     </p>
@@ -535,7 +556,11 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
                   />
                   <Choice
                     title="Arrival notification"
-                    options={NOTIFICATIONS}
+                    options={
+                      noCalls
+                        ? NOTIFICATIONS.filter((option) => option !== "Phone")
+                        : NOTIFICATIONS
+                    }
                     value={notification}
                     onChange={setNotification}
                   />
@@ -569,9 +594,13 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
                 <div className="grid sm:grid-cols-2 gap-5">
                   <Choice
                     title="Preferred contact method"
-                    options={CONTACT}
+                    options={noCalls ? FINDINGS : CONTACT}
                     value={contact}
-                    onChange={setContact}
+                    onChange={(method) => {
+                      setContact(method);
+                      if (noCalls && !info && findings === contact)
+                        setFindings(method);
+                    }}
                   />
                   {!info && (
                     <Choice
@@ -612,7 +641,9 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
                   )}
                   {needs.phone && (
                     <label className={label}>
-                      Phone number
+                      {noCalls
+                        ? "Mobile number for texts only"
+                        : "Phone number"}
                       <input
                         id="lead-phone"
                         type="tel"
@@ -679,7 +710,9 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
                       checked={followUp}
                       onChange={(e) => setFollowUp(e.target.checked)}
                     />
-                    I’d like sales follow-up after my request (optional)
+                    I’d like sales follow-up
+                    {noCalls ? " by " + contact.toLowerCase() : ""} after my
+                    request (optional)
                   </label>
                 </div>
               </>

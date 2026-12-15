@@ -89,9 +89,14 @@ export function PropertyAddressSearch({
         else onSave(value, false);
       }}
     >
-      <h2 className="font-display text-3xl font-bold uppercase">
-        Do we serve your area?
-      </h2>
+      <div>
+        <h2 className="font-display text-3xl font-bold uppercase">
+          Do we serve your area?
+        </h2>
+        <p className="mt-1 text-sm text-slate-100">
+          Check your address. No phone call or meeting required.
+        </p>
+      </div>
       <label
         htmlFor="hero-address-input"
         className="block text-sm font-semibold text-slate-100"

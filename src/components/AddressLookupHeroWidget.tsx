@@ -27,6 +27,7 @@ function CoveragePanel() {
     jumpToFunnel,
     sessionOnlyInMemory,
   } = useLeadContext();
+  const [showCallback, setShowCallback] = useState(false);
   const [error, setError] = useState("");
   const [correction, setCorrection] = useState<string | null>(null);
 
@@ -47,17 +48,37 @@ function CoveragePanel() {
         createdAt: coverageLead.createdAt,
         assignedRepresentative: coverageLead.assignedRepresentative,
         status: coverageLead.status,
+        noCalls: coverageLead.noCalls,
       });
     } else {
       saveCoverage(record);
     }
     requestAnimationFrame(() =>
       document
-        .getElementById("hero-contact-name")
+        .getElementById("coverage-result")
         ?.focus({ preventScroll: true }),
     );
     setCorrection(null);
     setError("");
+  }
+
+  function inspectWithoutCall() {
+    if (!coverageLead) return;
+    if (!coverageLead.noCalls) {
+      saveCoverage({
+        ...coverageLead,
+        noCalls: true,
+        callbackRequested: false,
+      });
+    }
+    setShowCallback(false);
+    setError("");
+    requestAnimationFrame(() => {
+      jumpToFunnel({ service: "roofing" });
+      document
+        .getElementById("inspection-request-panel")
+        ?.focus({ preventScroll: true });
+    });
   }
 
   function requestCall(event: FormEvent<HTMLFormElement>) {
@@ -77,6 +98,7 @@ function CoveragePanel() {
       ...result.data,
       preferredContactMethod: "Phone",
       callbackRequested: true,
+      noCalls: false,
     });
     setError("");
   }
@@ -101,7 +123,12 @@ function CoveragePanel() {
         />
       ) : (
         <>
-          <div aria-live="polite" className="space-y-2">
+          <div
+            id="coverage-result"
+            tabIndex={-1}
+            aria-live="polite"
+            className="space-y-2 outline-none"
+          >
             <p className="text-sm font-bold text-orange-200 flex items-center gap-2">
               {coverageLead.branchId ? (
                 <CheckCircle2 size={18} />
@@ -120,7 +147,7 @@ function CoveragePanel() {
             )}
           </div>
           <div className="glass-divider-h-dark" />
-          {coverageLead.phone ? (
+          {coverageLead.callbackRequested ? (
             <div role="status" className="space-y-2">
               <h2 className="font-display text-2xl font-bold uppercase">
                 Callback request saved
@@ -129,11 +156,21 @@ function CoveragePanel() {
                 The demo inbox now shows {coverageLead.name} and{" "}
                 {coverageLead.phone}. No call or visit is scheduled.
               </p>
-              <Link href="/admin" className={action}>
+              <button
+                type="button"
+                className={action}
+                onClick={() => jumpToFunnel({ service: "roofing" })}
+              >
+                Request an inspection <ArrowRight size={16} />
+              </button>
+              <Link
+                href="/admin"
+                className="inline-flex gap-1 text-sm font-bold underline"
+              >
                 View in Lead Command Center <ArrowRight size={16} />
               </Link>
             </div>
-          ) : (
+          ) : showCallback ? (
             <form
               key={coverageLead.id}
               onSubmit={requestCall}
@@ -141,7 +178,7 @@ function CoveragePanel() {
               className="space-y-3"
             >
               <h2 className="font-display text-2xl font-bold uppercase">
-                Want a call from the crew?
+                Where can we reach you?
               </h2>
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="min-w-0 text-sm font-semibold">
@@ -149,6 +186,7 @@ function CoveragePanel() {
                   <input
                     className={field}
                     id="hero-contact-name"
+                    autoFocus
                     name="name"
                     maxLength={80}
                     placeholder="Casey Sample"
@@ -174,7 +212,44 @@ function CoveragePanel() {
                 Address saved. Use fictional details for this demo. No calls
                 will be made.
               </p>
+              <button
+                type="button"
+                className="w-full cursor-pointer text-sm font-bold text-orange-200 underline underline-offset-4"
+                onClick={inspectWithoutCall}
+              >
+                Prefer an inspection without a call?
+              </button>
             </form>
+          ) : (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl font-bold uppercase">
+                  What works for you?
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-100">
+                  Get a free inspection and a report by email or text. No phone
+                  call or meeting required.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={action}
+                onClick={inspectWithoutCall}
+              >
+                Inspection without a call
+                <ArrowRight size={16} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="w-full flex items-center justify-center gap-2 rounded-full py-3 px-4 border border-white/35 hover:bg-white/10 text-sm font-bold cursor-pointer"
+                onClick={() => setShowCallback(true)}
+              >
+                <Phone size={15} aria-hidden /> I’d like a call
+              </button>
+              <p className="text-xs text-slate-200">
+                Just checking coverage? You’re all set.
+              </p>
+            </div>
           )}
           <div className="flex items-center justify-between gap-3 text-xs font-bold">
             <button
@@ -182,19 +257,45 @@ function CoveragePanel() {
               className="cursor-pointer underline underline-offset-4 text-slate-200"
               onClick={() => {
                 setError("");
-                if (coverageLead.phone) resetRequest();
+                setShowCallback(false);
+                if (coverageLead.callbackRequested) resetRequest();
                 else setCorrection(address);
               }}
             >
-              {coverageLead.phone ? "Check another address" : "Edit address"}
+              {coverageLead.callbackRequested
+                ? "Check another address"
+                : "Edit address"}
             </button>
-            <button
-              type="button"
-              onClick={() => jumpToFunnel({ service: "roofing" })}
-              className="inline-flex items-center gap-1 cursor-pointer text-orange-200 hover:text-white"
-            >
-              Request an inspection <ArrowRight size={15} />
-            </button>
+            {showCallback && (
+              <button
+                type="button"
+                className="cursor-pointer text-orange-200 underline underline-offset-4"
+                onClick={() => {
+                  setShowCallback(false);
+                  setError("");
+                }}
+              >
+                Back to options
+              </button>
+            )}
+            {coverageLead.callbackRequested && (
+              <button
+                type="button"
+                className="cursor-pointer text-orange-200 underline underline-offset-4"
+                onClick={() =>
+                  saveCoverage({
+                    ...coverageLead,
+                    name: "",
+                    phone: "",
+                    preferredContactMethod: null,
+                    callbackRequested: false,
+                    noCalls: true,
+                  })
+                }
+              >
+                Cancel callback
+              </button>
+            )}
           </div>
         </>
       )}

@@ -193,3 +193,30 @@ test(
     }
   },
 );
+
+test("a no-call inspection accepts email or text, never a phone call", async () => {
+  const emailOnly = { ...visit, noCalls: true };
+  const { lead } = await (await submit(emailOnly)).json();
+  assert.equal(lead.noCalls, true);
+  assert.equal(lead.callbackRequested, false);
+  assert.equal(lead.phone, "");
+  assert.equal(lead.salesFollowUpPreference, "No");
+  assert.equal(lead.appointmentStatus, "Requested");
+  const textOnly = {
+    ...emailOnly,
+    preferredContactMethod: "Text",
+    arrivalNotification: "Text",
+    findingsDeliveryMethod: "Text",
+    email: "",
+    phone: "210-555-0110",
+  };
+  assert.equal((await submit(textOnly)).status, 200);
+  for (const change of [
+    { preferredContactMethod: "Phone" },
+    { arrivalNotification: "Phone" },
+    { noCalls: "yes" },
+    { propertyAccessAuthorized: false },
+  ]) {
+    assert.equal((await submit({ ...textOnly, ...change })).status, 400);
+  }
+});

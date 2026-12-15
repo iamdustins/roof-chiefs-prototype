@@ -104,6 +104,7 @@ const common = {
   service,
   branchId: branchId.default("san-antonio"),
   preferredContactMethod: z.enum(CONTACT),
+  noCalls: z.boolean().optional(),
   email: z.string().trim().max(254).default(""),
   phone: z.string().trim().max(25).default(""),
   salesFollowUpPreference: z.enum(["Yes", "No"]).default("No"),
@@ -165,6 +166,16 @@ export const requestSchema = z
           ctx.addIssue({ code: "custom", message: issue.message });
       }
     }
+    if (
+      data.noCalls &&
+      (data.preferredContactMethod === "Phone" ||
+        visit?.arrivalNotification === "Phone")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Choose email or text for a request without phone calls.",
+      });
+    }
     const needs = requiredContacts(
       data.preferredContactMethod,
       visit?.arrivalNotification,
@@ -182,7 +193,9 @@ export const requestSchema = z
     if ((needs.phone || data.phone) && !validPhone(data.phone)) {
       ctx.addIssue({
         code: "custom",
-        message: "Enter a valid US number for calls or texts.",
+        message: data.noCalls
+          ? "Enter a valid US mobile number for texts."
+          : "Enter a valid US number for calls or texts.",
       });
     }
   });
@@ -282,8 +295,8 @@ export function createLead(
     branchPhone: previous?.branchPhone ?? branch.phoneDisplay,
     coverageStatus: previous?.coverageStatus,
     mapSuggested: previous?.mapSuggested,
-    callbackRequested: previous?.callbackRequested,
-    phone: data.phone || previous?.phone || "",
+    callbackRequested: data.noCalls ? false : previous?.callbackRequested,
+    phone: data.phone || (data.noCalls ? "" : previous?.phone) || "",
     serviceLabel: info.name,
     estimatedRange: visit
       ? info.typicalRange

@@ -2,13 +2,15 @@
 
 This is the `prototype-v2` review branch of the existing Next.js App Router prototype. The brand, four service pages, Texas branch pages, comparison slider, reviews, maps and financing calculator remain in place.
 
-## Check coverage and request a callback
+## Check coverage without committing to a call or visit
 
-On the home page, type `1100 Cong` and select `1100 Congress Ave, Austin, TX 78701` by tapping or using the arrow keys and Enter. Selecting a suggestion immediately saves the property in the same tab’s demo inbox and opens the name and phone fields. Leave them blank and open **Business Owner Experience** to see the address alone.
+On the home page, type `1100 Cong` and select `1100 Congress Ave, Austin, TX 78701` by tapping or using the arrow keys and Enter. Selecting a suggestion immediately saves the property in the same tab’s demo inbox and shows coverage before asking for personal details. Stop here and open **Business Owner Experience** to see the address alone.
 
 If a property is missing or map search is offline, paste or finish typing a complete address like `181 Example Drive, Apt 7B, Round Rock, TX 78664`. It saves automatically after a short pause. Use **Edit address** to make a correction. A city or neighborhood listed by one of the four branches counts as a demo match. An unlisted city like Dallas stays pending review without an assigned territory. This lookup cannot verify an individual property or calculate driving distance.
 
-Add a fictional name and phone number and select **Request a callback**. Open **View in Lead Command Center** to see the same record with the phone number. A callback request gives no authorization for property access or promotional contact. Choosing **Request an inspection** carries saved details into the existing inspection form. Checking coverage, correcting the address in the panel, requesting a callback and completing the inspection request should leave just one new row, even after reloading the tab.
+Choose **Inspection without a call** to go straight to visit details with the address filled in and **Inspection Without a Meeting** selected. Use **Edit** to change the service, property type or experience. Email is enough for the inspection and digital report. Selecting text allows a number for texts only. Phone calls are excluded from both contact and arrival notices. Safe exterior access still requires explicit authorization. After submission, open **View in Lead Command Center** and look for **No phone calls** in the notification preview and lead row. The CSV includes `noCalls`.
+
+For a separate test, choose **I’d like a call** after checking coverage. Only submitting **Request a callback** with a fictional name and number requests a call. **Cancel callback** removes the callback details. A callback alone never authorizes a visit or promotional contact. The coverage check, callback and inspection for the same saved property update a single row in this tab.
 
 ## Try both sides in one tab
 
