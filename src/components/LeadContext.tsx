@@ -11,8 +11,14 @@ import { useRouter } from "next/navigation";
 import type { ServiceSlug } from "@/data/roofChiefs";
 
 import type { AddressLookupResult } from "@/data/demoAddresses";
-import { recordSchema, sampleLeads, type LeadRecord } from "@/data/demoLeads";
+import {
+  COVERAGE,
+  recordSchema,
+  sampleLeads,
+  type LeadRecord,
+} from "@/data/demoLeads";
 
+const COVERAGE_KEY = "rc_active_coverage";
 const SESSION_KEY = "rc_demo_v2";
 type SelectedProperty = AddressLookupResult;
 
@@ -29,6 +35,8 @@ function restoreDemo() {
 
 interface LeadContextValue {
   leads: LeadRecord[];
+  coverageLead: LeadRecord | undefined;
+  saveCoverage: (record: LeadRecord) => void;
   saveLead: (record: LeadRecord) => void;
   sessionOnlyInMemory: boolean;
   requestVersion: number;
@@ -57,6 +65,10 @@ const LeadContext = createContext<LeadContextValue | undefined>(undefined);
 export function LeadProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [leads, setLeads] = useState<LeadRecord[]>([]);
+  const [coverageId, setCoverageId] = useState<string | null>(null);
+  const coverageLead = leads.find(
+    (lead) => lead.id === coverageId && lead.inspectionExperience === COVERAGE,
+  );
   const [sessionOnlyInMemory, setSessionOnlyInMemory] = useState(false);
   const [requestVersion, setRequestVersion] = useState(0);
   const [requestFinished, setRequestFinished] = useState(false);
@@ -71,7 +83,23 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLeads(restoreDemo()), 0);
+    const timer = setTimeout(() => {
+      const records = restoreDemo();
+      setLeads(records);
+      try {
+        const id = sessionStorage.getItem(COVERAGE_KEY);
+        const active = records.find(
+          (r) => r.id === id && r.inspectionExperience === COVERAGE,
+        );
+        if (active?.address) {
+          setAddress(active.address);
+          setCoverageId(active.id);
+          setRequestVersion((v) => v + 1);
+        }
+      } catch {
+        setSessionOnlyInMemory(true);
+      }
+    }, 0);
     return () => clearTimeout(timer);
   }, []);
 
@@ -87,12 +115,33 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  function trackCoverage(id: string | null) {
+    setCoverageId(id);
+    try {
+      if (id) sessionStorage.setItem(COVERAGE_KEY, id);
+      else sessionStorage.removeItem(COVERAGE_KEY);
+    } catch {
+      setSessionOnlyInMemory(true);
+    }
+  }
+
+  function saveCoverage(record: LeadRecord) {
+    saveLead(record);
+    trackCoverage(record.id);
+    setAddress(record.address ?? "");
+    selectProperty(null);
+    setRequestFinished(false);
+    setRequestVersion((v) => v + 1);
+  }
+
   function editAddress(text: string) {
+    if (coverageId) trackCoverage(null);
     setAddress(text);
     selectProperty(null);
   }
 
   function setSelectedProperty(property: SelectedProperty | null) {
+    if (coverageId) trackCoverage(null);
     setAddress(property?.formattedAddress ?? "");
     selectProperty(property);
   }
@@ -142,6 +191,8 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
     <LeadContext.Provider
       value={{
         leads,
+        coverageLead,
+        saveCoverage,
         saveLead,
         sessionOnlyInMemory,
         requestVersion,

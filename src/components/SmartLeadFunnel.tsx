@@ -23,6 +23,7 @@ import {
   lookupAddresses,
   DEMO_ADDRESSES,
   parseTexasAddress,
+  serviceAreaFor,
 } from "@/data/demoAddresses";
 import {
   CONTACT,
@@ -90,6 +91,7 @@ export function SmartLeadFunnel(props: FunnelProps) {
 function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
   const {
     selectedProperty,
+    coverageLead,
     setSelectedProperty,
     address,
     editAddress,
@@ -122,10 +124,12 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
   const [instructions, setInstructions] = useState("");
   const [findings, setFindings] = useState<string>("Email");
   const [estimate, setEstimate] = useState(false);
-  const [contact, setContact] = useState<string>("Email");
+  const [contact, setContact] = useState<string>(
+    coverageLead?.preferredContactMethod ?? "Email",
+  );
   const [followUp, setFollowUp] = useState(false);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(coverageLead?.name ?? "");
+  const [phone, setPhone] = useState(coverageLead?.phone ?? "");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -151,6 +155,7 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
   const property = parseTexasAddress(address);
   const branchId =
     selectedProperty?.branchId ??
+    (property ? serviceAreaFor(property.city)?.id : undefined) ??
     (property
       ? matchNearestBranch(null, null, property.city, property.zip).id
       : (defaultBranchId ?? "san-antonio"));
@@ -226,7 +231,7 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
       ...(info ? { branchId: defaultBranchId } : { ...visit, branchId, name }),
     });
     if (!result.success) return go(step, result.error.issues[0].message);
-    const lead = createLead(result.data);
+    const lead = createLead(result.data, coverageLead);
     saveLead(lead);
     setSubmitted(lead);
     finishRequest();

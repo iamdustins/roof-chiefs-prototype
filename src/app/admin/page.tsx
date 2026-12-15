@@ -14,7 +14,7 @@ import {
 import { BRANCHES, type BranchId } from "@/data/roofChiefs";
 import { useLeadContext } from "@/components/LeadContext";
 import {
-  INFORMATION,
+  COVERAGE,
   REPRESENTATIVES,
   STATUS_OPTIONS,
   setStage,
@@ -51,7 +51,7 @@ export default function AdminLeadInboxPage() {
       status = "Assigned";
     if (!assignedRepresentative && status === "Assigned") {
       status =
-        lead.inspectionExperience === INFORMATION
+        lead.appointmentStatus === "Not requested"
           ? "New"
           : "Inspection Requested";
     }
@@ -83,6 +83,8 @@ export default function AdminLeadInboxPage() {
       "estimateRequested",
       "salesFollowUpPreference",
       "addressVerificationStatus",
+      "coverageStatus",
+      "callbackRequested",
       "appointmentStatus",
       "assignedRepresentative",
       "leadSource",
@@ -186,22 +188,34 @@ export default function AdminLeadInboxPage() {
               {latest && (
                 <div className="text-sm text-slate-100 mt-2 space-y-1 wrap-anywhere">
                   <p>
-                    New {latest.serviceLabel} request from{" "}
-                    {latest.name || latest.email || latest.phone} •{" "}
-                    {latest.confirmationId}
+                    {latest.inspectionExperience === COVERAGE
+                      ? latest.phone
+                        ? `Callback requested by ${latest.name}`
+                        : "New coverage check"
+                      : `New ${latest.serviceLabel} request from ${latest.name || latest.email || latest.phone}`}{" "}
+                    • {latest.confirmationId}
                   </p>
                   <p>
                     {latest.inspectionExperience} • {latest.branchName}
                   </p>
-                  {latest.address && (
+                  {latest.inspectionExperience === COVERAGE && (
+                    <p>
+                      Property • {latest.address} • {latest.coverageStatus}
+                    </p>
+                  )}
+                  {latest.preferredDate && (
                     <p>
                       Inspection address • {latest.address} • Requested{" "}
                       {latest.preferredDate} • {latest.preferredWindow} CT
                     </p>
                   )}
                   <p>
-                    Reply by {latest.preferredContactMethod.toLowerCase()} •
-                    Sales follow-up{" "}
+                    {latest.inspectionExperience === COVERAGE
+                      ? latest.phone
+                        ? `Call ${latest.phone}`
+                        : "No callback requested"
+                      : `Reply by ${latest.preferredContactMethod?.toLowerCase()}`}{" "}
+                    • Sales follow-up{" "}
                     {latest.salesFollowUpPreference.toLowerCase()}
                   </p>
                 </div>
@@ -356,7 +370,10 @@ export default function AdminLeadInboxPage() {
                     {lead.confirmationId}
                   </span>
                   <h3 className="font-display text-xl font-bold text-[#0A1F3C]">
-                    {lead.name || "Information inquiry"}
+                    {lead.name ||
+                      (lead.inspectionExperience === COVERAGE
+                        ? "Address only"
+                        : "Information inquiry")}
                   </h3>
                   {lead.isDemoSeed && (
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
@@ -384,7 +401,16 @@ export default function AdminLeadInboxPage() {
                   {lead.branchName} • {lead.leadSource}
                 </p>
                 <p className="text-sm text-slate-700">
-                  <strong>{lead.preferredContactMethod}</strong> •{" "}
+                  {lead.preferredContactMethod ? (
+                    <strong>
+                      {lead.inspectionExperience === COVERAGE
+                        ? "Callback requested"
+                        : lead.preferredContactMethod}{" "}
+                      •{" "}
+                    </strong>
+                  ) : (
+                    "No contact details yet"
+                  )}
                   {[lead.phone, lead.email].filter(Boolean).join(" • ")}
                 </p>
                 <div className="text-xs text-slate-700 leading-relaxed">
@@ -393,7 +419,19 @@ export default function AdminLeadInboxPage() {
                     Sales follow-up{" "}
                     <strong>{lead.salesFollowUpPreference}</strong>
                   </p>
-                  {lead.inspectionExperience !== INFORMATION && (
+                  {lead.inspectionExperience === COVERAGE && (
+                    <p>
+                      <strong>Property</strong> • {lead.address} •{" "}
+                      {lead.coverageStatus}
+                    </p>
+                  )}
+                  {lead.callbackRequested &&
+                    lead.inspectionExperience !== COVERAGE && (
+                      <p>
+                        <strong>Callback requested</strong> • {lead.phone}
+                      </p>
+                    )}
+                  {lead.appointmentStatus !== "Not requested" && (
                     <>
                       <p>
                         <strong>Inspection address</strong> • {lead.address} •{" "}
@@ -469,7 +507,7 @@ export default function AdminLeadInboxPage() {
                         disabled={
                           (st === "Assigned" && !lead.assignedRepresentative) ||
                           (st.startsWith("Inspection") &&
-                            lead.inspectionExperience === INFORMATION)
+                            lead.appointmentStatus === "Not requested")
                         }
                       >
                         {st}

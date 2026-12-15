@@ -2,6 +2,12 @@
 
 This is the `prototype-v2` review branch of the existing Next.js App Router prototype. The brand, four service pages, Texas branch pages, comparison slider, reviews, maps and financing calculator remain in place.
 
+## Check coverage and request a callback
+
+Enter a fictional address like `181 Example Drive, Apt 7B, Round Rock, TX 78664` on the home page and select **Check coverage**. The inbox immediately shows a new address-only inquiry. A city or neighborhood listed by one of the four branches counts as a demo match. An unlisted city like Dallas stays pending review without an assigned territory. This lookup cannot verify an individual property or calculate driving distance.
+
+Add a fictional name and phone number and select **Request a callback**. Open **View in Lead Command Center** to see the same record with the phone number. A callback request gives no authorization for property access or promotional contact. Choosing **Request an inspection** carries saved details into the existing inspection form. Checking coverage, correcting the address in the panel, requesting a callback and completing the inspection request should leave just one new row, even after reloading the tab.
+
 ## Try both sides in one tab
 
 1. Choose **Homeowner Experience** on the home page. Choose one of the four cards. For an inspection, enter the property and select a service on the first screen, then set visit and contact preferences on the second. For **Information Only**, stay on the first screen, choose a contact channel and use sample contact details. No visit, property or name is needed.

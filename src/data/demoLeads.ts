@@ -6,13 +6,19 @@ import {
   getBranchById,
   getServiceBySlug,
 } from "./roofChiefs";
-import { DEMO_ADDRESSES, isCompleteAddress } from "./demoAddresses";
+import {
+  DEMO_ADDRESSES,
+  isCompleteAddress,
+  parseTexasAddress,
+  serviceAreaFor,
+} from "./demoAddresses";
 
 export const VISITS = [
   "Personal Consultation",
   "Inspection Without a Meeting",
   "Inspect Now, Discuss Later",
 ] as const;
+export const COVERAGE = "Coverage check";
 export const INFORMATION = "Information Only";
 export const EXPERIENCES = [...VISITS, INFORMATION] as const;
 export const WINDOWS = [
@@ -116,6 +122,22 @@ export function requiredContacts(
   };
 }
 
+function validPhone(phone: string) {
+  return (
+    /^\+?[\d ()-]+$/.test(phone) &&
+    /^1?[2-9]\d{9}$/.test(phone.replace(/\D/g, ""))
+  );
+}
+
+export const callbackSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name.").max(80),
+  phone: z
+    .string()
+    .trim()
+    .max(25)
+    .refine(validPhone, "Enter a US phone number with area code."),
+});
+
 export const requestSchema = z
   .discriminatedUnion("inspectionExperience", [
     z.strictObject({
@@ -157,11 +179,7 @@ export const requestSchema = z
         message: "Enter a valid email for the selected preferences.",
       });
     }
-    if (
-      (needs.phone || data.phone) &&
-      (!/^\+?[\d ()-]+$/.test(data.phone) ||
-        !/^1?[2-9]\d{9}$/.test(data.phone.replace(/\D/g, "")))
-    ) {
+    if ((needs.phone || data.phone) && !validPhone(data.phone)) {
       ctx.addIssue({
         code: "custom",
         message: "Enter a valid US number for calls or texts.",
@@ -181,7 +199,11 @@ export const recordSchema = z.object({
   serviceLabel: z.string(),
   estimatedRange: z.string(),
   createdAt: z.string(),
-  inspectionExperience: z.enum(EXPERIENCES),
+  inspectionExperience: z.enum([...EXPERIENCES, COVERAGE]),
+  branchId: branchId.nullable(),
+  preferredContactMethod: z.enum(CONTACT).nullable(),
+  callbackRequested: z.boolean().optional(),
+  coverageStatus: z.enum(["In service area", "Needs review"]).optional(),
   appointmentStatus: z.enum([
     "Not requested",
     "Requested",
@@ -189,42 +211,91 @@ export const recordSchema = z.object({
     "Completed",
   ]),
   assignedRepresentative: z.enum(REPRESENTATIVES).nullable(),
-  leadSource: z.enum(["Website demo", "Sample record"]),
+  leadSource: z.enum(["Website demo", "Sample record", "Homepage coverage"]),
   status: z.enum(STATUS_OPTIONS),
   isDemoSeed: z.boolean().optional(),
 });
 
 export type LeadRecord = z.output<typeof recordSchema>;
 
-export function createLead(data: z.output<typeof requestSchema>): LeadRecord {
+export function checkCoverage(input: string): LeadRecord | null {
+  const address = input.trim();
+  const property = parseTexasAddress(address);
+  if (!property || address.length > 180) return null;
+  const branch = serviceAreaFor(property.city);
+  const id = crypto.randomUUID();
+  return {
+    id,
+    confirmationId: `RC-${id.slice(0, 8).toUpperCase()}`,
+    createdAt: new Date().toISOString(),
+    demoMode: true,
+    leadSource: "Homepage coverage",
+    inspectionExperience: COVERAGE,
+    address,
+    addressVerificationStatus: "Manual",
+    callbackRequested: false,
+    coverageStatus: branch ? "In service area" : "Needs review",
+    branchId: branch?.id ?? null,
+    branchName: branch?.name ?? "Territory pending review",
+    branchPhone: branch?.phoneDisplay ?? "",
+    service: "roofing",
+    serviceLabel: getServiceBySlug("roofing").name,
+    name: "",
+    phone: "",
+    email: "",
+    preferredContactMethod: null,
+    appointmentStatus: "Not requested",
+    salesFollowUpPreference: "No",
+    assignedRepresentative: null,
+    status: "New",
+    estimatedRange: "",
+    notes: "",
+  };
+}
+
+export function createLead(
+  data: z.output<typeof requestSchema>,
+  coverage?: LeadRecord,
+): LeadRecord {
   const branch = getBranchById(data.branchId);
   const info = getServiceBySlug(data.service);
   const visit = data.inspectionExperience !== INFORMATION;
-  const id = crypto.randomUUID();
+  const previous =
+    data.inspectionExperience !== INFORMATION &&
+    coverage?.inspectionExperience === COVERAGE &&
+    data.address === coverage.address
+      ? coverage
+      : undefined;
+  const id = previous?.id ?? crypto.randomUUID();
   return {
     ...data,
     id,
-    confirmationId: `RC-${id.slice(0, 8).toUpperCase()}`,
-    branchName: branch.name,
-    branchPhone: branch.phoneDisplay,
+    confirmationId:
+      previous?.confirmationId ?? `RC-${id.slice(0, 8).toUpperCase()}`,
+    branchId: previous ? previous.branchId : branch.id,
+    branchName: previous?.branchName ?? branch.name,
+    branchPhone: previous?.branchPhone ?? branch.phoneDisplay,
+    coverageStatus: previous?.coverageStatus,
+    callbackRequested: previous?.callbackRequested,
+    phone: data.phone || previous?.phone || "",
     serviceLabel: info.name,
     estimatedRange: visit
       ? info.typicalRange
           .map((n) => "$" + n.toLocaleString("en-US"))
           .join(" – ")
       : "",
-    createdAt: new Date().toISOString(),
-    leadSource: "Website demo",
+    createdAt: previous?.createdAt ?? new Date().toISOString(),
+    leadSource: previous?.leadSource ?? "Website demo",
     appointmentStatus: visit ? "Requested" : "Not requested",
     status: visit ? "Inspection Requested" : "New",
-    assignedRepresentative: null,
+    assignedRepresentative: previous?.assignedRepresentative ?? null,
   };
 }
 
 export function setStage(lead: LeadRecord, status: LeadStatus): LeadRecord {
   if (
     status.startsWith("Inspection") &&
-    lead.inspectionExperience === INFORMATION
+    lead.appointmentStatus === "Not requested"
   )
     return lead;
   const updated = { ...lead, status };

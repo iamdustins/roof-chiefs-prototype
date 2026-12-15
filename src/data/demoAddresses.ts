@@ -1,4 +1,4 @@
-import { getBranchById, type BranchId } from "./roofChiefs";
+import { BRANCHES, getBranchById, type BranchId } from "./roofChiefs";
 
 function sample(street: string, city: string, zip: string, branchId: BranchId) {
   const branch = getBranchById(branchId);
@@ -67,4 +67,15 @@ export function parseTexasAddress(value: string) {
 
 export function isCompleteAddress(value: string) {
   return parseTexasAddress(value) !== null;
+}
+
+// Only a listed city or neighborhood counts as a coverage match.
+// General phone routing falls back to HQ and cannot establish coverage.
+export function serviceAreaFor(city: string) {
+  const location = normalize(city);
+  return BRANCHES.find((branch) =>
+    [branch.city, ...branch.neighborhoods].some(
+      (area) => normalize(area) === location,
+    ),
+  );
 }
