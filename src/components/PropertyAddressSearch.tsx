@@ -2,7 +2,11 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { ArrowRight, Loader2, MapPin } from "lucide-react";
-import { isCompleteAddress, streetPrefix } from "@/data/demoAddresses";
+import {
+  isCompleteAddress,
+  matchesStreet,
+  streetPrefix,
+} from "@/data/demoAddresses";
 
 type Props = {
   value: string;
@@ -29,7 +33,11 @@ export function PropertyAddressSearch({
   const remote = !complete && open ? streetPrefix(value) : "";
   const current = response?.prefix === remote ? response : undefined;
   const loading = Boolean(remote && !current);
-  const results = current?.results ?? [];
+  // The provider sees at most 22 characters. Check the rest locally too.
+  const results =
+    current?.results.filter((address) =>
+      matchesStreet(address.split(",")[0], value),
+    ) ?? [];
 
   useEffect(() => {
     if (!remote) return;

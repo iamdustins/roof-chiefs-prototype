@@ -95,8 +95,44 @@ export function streetPrefix(value: string) {
   return street.slice(0, 22).trim();
 }
 
+const streetSuffixes: Record<string, string> = {
+  st: "street",
+  rd: "road",
+  ave: "avenue",
+  dr: "drive",
+  blvd: "boulevard",
+  ln: "lane",
+  ct: "court",
+  cir: "circle",
+  pl: "place",
+  trl: "trail",
+  pkwy: "parkway",
+  hwy: "highway",
+  ter: "terrace",
+  cv: "cove",
+};
+
+// Keep the house number and street name intact. Expand only a suffix,
+// including one before a trailing direction, so "St" still matches "Stree".
+function expandSuffix(street: string) {
+  const parts = street.split(" ");
+  const direction = /^([ns][ew]?|[ew])$/.test(parts[parts.length - 1]);
+  const index = parts.length - (direction ? 2 : 1);
+  if (index < 2) return street;
+  parts[index] = streetSuffixes[parts[index]] ?? parts[index];
+  return parts.join(" ");
+}
+
+export function matchesStreet(street: string, input: string) {
+  const candidate = normalize(street);
+  const wanted = normalize(input);
+  return (
+    candidate.startsWith(wanted) ||
+    expandSuffix(candidate).startsWith(expandSuffix(wanted))
+  );
+}
+
 export function mapSuggestions(texts: string[], prefix: string) {
-  const wanted = normalize(prefix);
   const matches = new Set<string>();
   for (const text of texts) {
     const parts = text.match(
@@ -105,8 +141,7 @@ export function mapSuggestions(texts: string[], prefix: string) {
     if (!parts) continue;
     const [, street, city, zip] = parts;
     const address = `${street}, ${city}, TX ${zip}`;
-    if (!normalize(street).startsWith(wanted) || !isCompleteAddress(address))
-      continue;
+    if (!matchesStreet(street, prefix) || !isCompleteAddress(address)) continue;
     matches.add(address);
   }
   return [...matches].slice(0, 5);

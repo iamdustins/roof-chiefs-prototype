@@ -174,3 +174,22 @@ test(
     }
   },
 );
+
+test(
+  "spelling out a street suffix keeps the same abbreviated map result",
+  { skip: process.env.TEST_LIVE_MAPS !== "1" },
+  async () => {
+    for (const suffix of ["Ave", "Avenu", "Avenue"]) {
+      const response = await suggest("1100 Congress " + suffix);
+      assert.equal(response.status, 200);
+      const { results } = await response.json();
+      assert.ok(
+        results.includes("1100 Congress Ave, Austin, TX 78701"),
+        suffix,
+      );
+      for (const address of results) {
+        assert.match(address, /^1100 Congress Ave(?:nue)?\b/i);
+      }
+    }
+  },
+);
