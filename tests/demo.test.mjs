@@ -133,3 +133,44 @@ test("manual street addresses retain unit numbers and punctuation", async () => 
     assert.equal((await response.json()).lead.address, address);
   }
 });
+
+function suggest(prefix) {
+  return fetch(new URL("/api/address-lookup", url), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefix }),
+  });
+}
+
+test("map lookup rejects complete addresses, units and non-street queries", async () => {
+  for (const prefix of [
+    null,
+    "Austin",
+    "1100",
+    "1100 Main Apt 2",
+    "1100 Main, Austin, TX 78701",
+    "1100 Main Austin TX 78701",
+    "1100 Main #4",
+    "1100 " + "x".repeat(60),
+  ]) {
+    const response = await suggest(prefix);
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.deepEqual(await response.json(), { results: [] });
+  }
+});
+
+test(
+  "live suggestions match the street prefix and include a Texas city and ZIP",
+  { skip: process.env.TEST_LIVE_MAPS !== "1" },
+  async () => {
+    const response = await suggest("1100 Cong");
+    assert.equal(response.status, 200);
+    const { results } = await response.json();
+    assert.ok(results.length > 0 && results.length <= 5);
+    assert.equal(new Set(results).size, results.length);
+    for (const address of results) {
+      assert.match(address, /^1100 Cong[^,]*, [^,]+, TX \d{5}(-\d{4})?$/i);
+    }
+  },
+);

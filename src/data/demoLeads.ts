@@ -203,6 +203,7 @@ export const recordSchema = z.object({
   branchId: branchId.nullable(),
   preferredContactMethod: z.enum(CONTACT).nullable(),
   callbackRequested: z.boolean().optional(),
+  mapSuggested: z.boolean().optional(),
   coverageStatus: z.enum(["In service area", "Needs review"]).optional(),
   appointmentStatus: z.enum([
     "Not requested",
@@ -218,7 +219,10 @@ export const recordSchema = z.object({
 
 export type LeadRecord = z.output<typeof recordSchema>;
 
-export function checkCoverage(input: string): LeadRecord | null {
+export function checkCoverage(
+  input: string,
+  mapSuggested = false,
+): LeadRecord | null {
   const address = input.trim();
   const property = parseTexasAddress(address);
   if (!property || address.length > 180) return null;
@@ -234,6 +238,7 @@ export function checkCoverage(input: string): LeadRecord | null {
     address,
     addressVerificationStatus: "Manual",
     callbackRequested: false,
+    mapSuggested,
     coverageStatus: branch ? "In service area" : "Needs review",
     branchId: branch?.id ?? null,
     branchName: branch?.name ?? "Territory pending review",
@@ -276,6 +281,7 @@ export function createLead(
     branchName: previous?.branchName ?? branch.name,
     branchPhone: previous?.branchPhone ?? branch.phoneDisplay,
     coverageStatus: previous?.coverageStatus,
+    mapSuggested: previous?.mapSuggested,
     callbackRequested: previous?.callbackRequested,
     phone: data.phone || previous?.phone || "",
     serviceLabel: info.name,

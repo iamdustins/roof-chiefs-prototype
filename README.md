@@ -4,7 +4,9 @@ This is the `prototype-v2` review branch of the existing Next.js App Router prot
 
 ## Check coverage and request a callback
 
-Enter a fictional address like `181 Example Drive, Apt 7B, Round Rock, TX 78664` on the home page and select **Check coverage**. The inbox immediately shows a new address-only inquiry. A city or neighborhood listed by one of the four branches counts as a demo match. An unlisted city like Dallas stays pending review without an assigned territory. This lookup cannot verify an individual property or calculate driving distance.
+On the home page, type `1100 Cong` and select `1100 Congress Ave, Austin, TX 78701` by tapping or using the arrow keys and Enter. Selecting a suggestion immediately saves the property in the same tab’s demo inbox and opens the name and phone fields. Leave them blank and open **Business Owner Experience** to see the address alone.
+
+If a property is missing or map search is offline, paste or finish typing a complete address like `181 Example Drive, Apt 7B, Round Rock, TX 78664`. It saves automatically after a short pause. Use **Edit address** to make a correction. A city or neighborhood listed by one of the four branches counts as a demo match. An unlisted city like Dallas stays pending review without an assigned territory. This lookup cannot verify an individual property or calculate driving distance.
 
 Add a fictional name and phone number and select **Request a callback**. Open **View in Lead Command Center** to see the same record with the phone number. A callback request gives no authorization for property access or promotional contact. Choosing **Request an inspection** carries saved details into the existing inspection form. Checking coverage, correcting the address in the panel, requesting a callback and completing the inspection request should leave just one new row, even after reloading the tab.
 
@@ -19,10 +21,11 @@ Add a fictional name and phone number and select **Request a callback**. Open **
 ## Privacy and simulation boundaries
 
 - Use fictional details only. No workflow requires credentials. The site still has ordinary public business links, maps and phone links. Clicking them can open real services.
-- The form, address matching, Chief AI's built-in advisory replies, assignments and stage updates run in the browser. They do not send typed content to third parties. No real property verification, availability, appointment, financing application, CRM sync, email, SMS or calendar event is created.
+- The home page uses live Esri ArcGIS suggestions. The browser sends a short street prefix to `POST /api/address-lookup`, which forwards the prefix to Esri. The app does not send contact fields or lead records to Esri. Suggestions are limited to Texas and do not establish ownership, access permission or address verification. Confirm licensing, attribution, credential, data storage and privacy requirements before production.
+- Lead creation, coverage matching, Chief AI’s built-in advisory replies, assignments and stage updates run in the browser. No real property verification, availability, appointment, financing application, CRM sync, email, SMS or calendar event is created.
 - The public dashboard only operates on four fictional samples and the current tab's entries. Changes use `sessionStorage` under `rc_demo_v2`, with in-memory fallback if storage is blocked. A CSV download is a separate local file. This storage is unsuitable for real customer data.
 - The four original seed IDs and territories are represented with fictional addresses and new stages. The demo deliberately ignores the legacy shared file, global cache and unmarked browser records. They cannot be assumed to be fictional.
-- `GET /api/leads` returns only fixtures. `POST /api/leads` validates a demo payload and returns a transient record to its caller. There is no server-side update route. The browser uses the same validation and creation logic locally. The address and advisor endpoints also use only the demo dataset and built-in answers.
+- `GET /api/leads` returns only fixtures. `POST /api/leads` validates a demo payload and returns a transient record to its caller. There is no server-side update route. The browser uses the same validation and creation logic locally. The legacy address GET endpoint returns fixtures and the advisor endpoint uses built-in answers.
 - Before collecting real data, implement authenticated, role-based staff access, server-side authorization, durable isolated storage, privacy and retention controls, audit logs, rate limits, and consent handling. Connect approved address validation, scheduling, CRM and messaging services through protected server code. Review advisor content and any external model integration separately. Review public claims and business details before launch.
 
 ## Local validation
@@ -37,7 +40,7 @@ npm run build
 npm start
 ```
 
-In another terminal with the app on port 3000, run `node --test tests/demo.test.mjs`. Use the walkthrough above for browser checks on desktop and mobile, including a failed lookup, a past date, missing access permission and a separate browser session.
+In another terminal with the app on port 3000, run `node --test tests/demo.test.mjs`. Set `TEST_LIVE_MAPS=1` to include the live Esri suggestion test. Use the walkthrough above for browser checks on desktop and mobile, including a failed lookup, a past date, missing access permission and a separate browser session.
 
 ## Preview only
 

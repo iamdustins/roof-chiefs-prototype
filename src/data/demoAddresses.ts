@@ -79,3 +79,35 @@ export function serviceAreaFor(city: string) {
     ),
   );
 }
+
+// Only send a house number and a short street prefix to the suggestion provider.
+// Skip completed addresses and stop searching at commas and unit designators.
+export function streetPrefix(value: string) {
+  const street = value.trim().replace(/\s+/g, " ");
+  if (
+    street.length > 36 ||
+    !/^\d{1,7}[a-z]? (?:[a-z .'-]|\d{1,3}(?:st|nd|rd|th)\b){2,}$/i.test(
+      street,
+    ) ||
+    /\b(apt|suite|ste|unit|tx|texas)\b/i.test(street)
+  )
+    return "";
+  return street.slice(0, 22).trim();
+}
+
+export function mapSuggestions(texts: string[], prefix: string) {
+  const wanted = normalize(prefix);
+  const matches = new Set<string>();
+  for (const text of texts) {
+    const parts = text.match(
+      /^([^,]+),\s*([^,]+),\s*TX,?\s+(\d{5}(?:-\d{4})?)(?:, USA)?$/i,
+    );
+    if (!parts) continue;
+    const [, street, city, zip] = parts;
+    const address = `${street}, ${city}, TX ${zip}`;
+    if (!normalize(street).startsWith(wanted) || !isCompleteAddress(address))
+      continue;
+    matches.add(address);
+  }
+  return [...matches].slice(0, 5);
+}

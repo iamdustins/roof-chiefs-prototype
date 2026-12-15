@@ -415,7 +415,9 @@ function RequestForm({ defaultService, defaultBranchId }: FunnelProps) {
                         {selectedProperty
                           ? "Verified against demo properties"
                           : property
-                            ? "Manual entry • The contractor will see this exact address in the demo."
+                            ? coverageLead?.mapSuggested
+                              ? "Map suggestion • Confirm your inspection address."
+                              : "Manual entry • The contractor will see this exact address in the demo."
                             : "Enter the street, unit if needed, city, TX and ZIP. No suggestion required."}
                       </p>
                       {!address && (

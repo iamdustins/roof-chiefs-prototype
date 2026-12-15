@@ -84,6 +84,7 @@ export default function AdminLeadInboxPage() {
       "salesFollowUpPreference",
       "addressVerificationStatus",
       "coverageStatus",
+      "mapSuggested",
       "callbackRequested",
       "appointmentStatus",
       "assignedRepresentative",
@@ -423,6 +424,7 @@ export default function AdminLeadInboxPage() {
                     <p>
                       <strong>Property</strong> • {lead.address} •{" "}
                       {lead.coverageStatus}
+                      {lead.mapSuggested && " • Map suggestion"}
                     </p>
                   )}
                   {lead.callbackRequested &&
@@ -438,7 +440,9 @@ export default function AdminLeadInboxPage() {
                         {lead.propertyType} (
                         {lead.addressVerificationStatus === "Verified"
                           ? "Demo verified"
-                          : "Manual • Verify before visiting"}
+                          : lead.mapSuggested
+                            ? "Map suggestion • Verify before visiting"
+                            : "Manual • Verify before visiting"}
                         )
                       </p>
                       <p>

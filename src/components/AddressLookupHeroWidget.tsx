@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { PropertyAddressSearch } from "./PropertyAddressSearch";
 import { ArrowRight, CheckCircle2, MapPin, Phone } from "lucide-react";
 import { callbackSchema, checkCoverage } from "@/data/demoLeads";
 import { useLeadContext } from "@/components/LeadContext";
@@ -29,9 +30,8 @@ function CoveragePanel() {
   const [error, setError] = useState("");
   const [correction, setCorrection] = useState<string | null>(null);
 
-  function check(event: FormEvent) {
-    event.preventDefault();
-    const record = checkCoverage(correction ?? address);
+  function check(value: string, fromMap: boolean) {
+    const record = checkCoverage(value, fromMap);
     if (!record) {
       setError(
         "Include a street number and name, city, TX and ZIP. Add a comma before the city.",
@@ -51,6 +51,11 @@ function CoveragePanel() {
     } else {
       saveCoverage(record);
     }
+    requestAnimationFrame(() =>
+      document
+        .getElementById("hero-contact-name")
+        ?.focus({ preventScroll: true }),
+    );
     setCorrection(null);
     setError("");
   }
@@ -84,44 +89,16 @@ function CoveragePanel() {
   return (
     <div className="glass-pane-dark rounded-3xl p-5 sm:p-6 text-white relative space-y-4">
       {!coverageLead || correction !== null ? (
-        <form onSubmit={check} autoComplete="off" className="space-y-4">
-          <h2 className="font-display text-3xl font-bold uppercase">
-            Do we serve your area?
-          </h2>
-          <label
-            htmlFor="hero-address-input"
-            className="block text-sm font-semibold text-slate-100"
-          >
-            Property address
-            <span className="relative block">
-              <MapPin
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#EA580C]"
-                aria-hidden
-              />
-              <input
-                id="hero-address-input"
-                className={field + " pl-10"}
-                maxLength={180}
-                value={correction ?? address}
-                placeholder="Street, city, TX and ZIP"
-                onChange={(e) => {
-                  if (correction !== null && coverageLead)
-                    setCorrection(e.target.value);
-                  else editAddress(e.target.value);
-                  setError("");
-                }}
-              />
-            </span>
-          </label>
-          {message}
-          <button type="submit" className={action}>
-            Check coverage <ArrowRight size={17} />
-          </button>
-          <p className="text-xs text-slate-200">
-            Demo only. Use a fictional address. Checking saves it in this tab’s
-            lead inbox.
-          </p>
-        </form>
+        <PropertyAddressSearch
+          value={correction ?? address}
+          onSave={check}
+          error={error}
+          onChange={(value) => {
+            if (correction !== null && coverageLead) setCorrection(value);
+            else editAddress(value);
+            setError("");
+          }}
+        />
       ) : (
         <>
           <div aria-live="polite" className="space-y-2">
@@ -171,6 +148,7 @@ function CoveragePanel() {
                   Name
                   <input
                     className={field}
+                    id="hero-contact-name"
                     name="name"
                     maxLength={80}
                     placeholder="Casey Sample"
