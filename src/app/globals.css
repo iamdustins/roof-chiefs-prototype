@@ -194,3 +194,10 @@ body {
     0 6px 16px rgba(234, 88, 12, 0.45),
     0 2px 4px rgba(10, 31, 60, 0.2);
 }
+
+/* Leave space for inspection and assignment controls on smaller screens. */
+@media (max-width: 1320px) {
+  body:has([data-request-visible], [data-owner-demo]:not([hidden])) .floating-tool {
+    display: none;
+  }
+}

@@ -5,31 +5,25 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  Loader2,
   MapPin,
   Phone,
   Search,
   Sparkles,
 } from "lucide-react";
-import type { AddressLookupResult } from "@/app/api/address-lookup/route";
+import { DEMO_ADDRESSES, lookupAddresses } from "@/data/demoAddresses";
 import { useLeadContext } from "@/components/LeadContext";
 
-const DEMO_CHIPS: Array<{ label: string; query: string }> = [
-  { label: "San Antonio", query: "7543 Grissom Rd, San Antonio" },
-  { label: "Austin / Round Rock", query: "221 E Main St, Round Rock" },
-  { label: "Houston / Katy", query: "1450 Katy Mills Blvd, Katy" },
-  { label: "Cuero", query: "212 N Esplanade St, Cuero" },
-];
-
 export function AddressLookupHeroWidget() {
-  const { selectedProperty, setSelectedProperty, jumpToFunnel } =
-    useLeadContext();
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<AddressLookupResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const {
+    address: query,
+    editAddress,
+    selectedProperty,
+    setSelectedProperty,
+    jumpToFunnel,
+  } = useLeadContext();
+  const results = selectedProperty ? [] : lookupAddresses(query);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const skipNextEffectRef = useRef(false);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -44,82 +38,9 @@ export function AddressLookupHeroWidget() {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  useEffect(() => {
-    if (skipNextEffectRef.current) {
-      skipNextEffectRef.current = false;
-      return;
-    }
-
-    const trimmed = query.trim();
-    if (trimmed.length < 3 || selectedProperty?.formattedAddress === trimmed) {
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(
-          `/api/address-lookup?q=${encodeURIComponent(trimmed)}`,
-          { signal: controller.signal }
-        );
-        if (res.ok && !controller.signal.aborted) {
-          const data = (await res.json()) as { results?: AddressLookupResult[] };
-          setResults(data.results ?? []);
-          setDropdownOpen(true);
-        }
-      } catch {
-        if (!controller.signal.aborted) setResults([]);
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }, 280);
-
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [query, selectedProperty?.formattedAddress]);
-
-  async function runQuickChip(chipQuery: string) {
-    skipNextEffectRef.current = true;
-    setResults([]);
+  function handleSelect(item: (typeof DEMO_ADDRESSES)[number]) {
     setDropdownOpen(false);
-    setQuery(chipQuery);
-    setLoading(true);
-    try {
-      const res = await fetch(
-        `/api/address-lookup?q=${encodeURIComponent(chipQuery)}`
-      );
-      if (res.ok) {
-        const data = (await res.json()) as { results?: AddressLookupResult[] };
-        const first = data.results?.[0];
-        if (first) {
-          handleSelect(first);
-        } else {
-          setResults(data.results ?? []);
-          setDropdownOpen(true);
-        }
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleSelect(item: AddressLookupResult) {
-    skipNextEffectRef.current = true;
-    setQuery(item.formattedAddress);
-    setResults([]);
-    setDropdownOpen(false);
-    setSelectedProperty({
-      formattedAddress: item.formattedAddress,
-      branchId: item.branchId,
-      branchName: item.branchName,
-      branchPhone: item.branchPhone,
-      stormZoneNote: item.stormZoneNote,
-      lat: item.lat,
-      lon: item.lon,
-    });
+    setSelectedProperty(item);
   }
 
   return (
@@ -141,7 +62,8 @@ export function AddressLookupHeroWidget() {
         htmlFor="hero-address-input"
         className="block text-sm font-medium text-slate-100 mb-2.5"
       >
-        Enter your Texas street address to match your local crew &amp; storm risk:
+        Enter the property to inspect or try a sample below. Use fictional
+        details only.
       </label>
 
       {/* Luminous Frosted Search Input */}
@@ -150,37 +72,32 @@ export function AddressLookupHeroWidget() {
           <MapPin className="w-4 h-4 text-[#EA580C] absolute left-3.5 pointer-events-none" />
           <input
             id="hero-address-input"
+            maxLength={180}
             type="text"
             value={query}
             onChange={(e) => {
-              const val = e.target.value;
-              setQuery(val);
-              if (val.trim().length < 3) {
-                setResults([]);
-                setDropdownOpen(false);
-              } else {
-                setDropdownOpen(true);
-              }
+              editAddress(e.target.value);
+              setDropdownOpen(e.target.value.trim().length >= 3);
+            }}
+            autoComplete="off"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setDropdownOpen(false);
             }}
             onFocus={() => {
               if (results.length > 0) setDropdownOpen(true);
             }}
-            placeholder="e.g., 7543 Grissom Rd, San Antonio or Austin ZIP..."
+            placeholder="101 Sample Oak Lane or a Texas ZIP"
             className="w-full pl-10 pr-10 py-3 rounded-xl border border-white/70 bg-white/95 text-sm text-slate-900 placeholder:text-slate-400 shadow-[inset_0_2px_6px_rgba(10,31,60,0.08)] focus:outline-none focus:ring-2 focus:ring-[#EA580C]"
           />
           <div className="absolute right-3.5 text-slate-400">
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#EA580C]" />
-            ) : (
-              <Search className="w-4 h-4" />
-            )}
+            <Search className="w-4 h-4" />
           </div>
         </div>
 
         {/* Frosted Autocomplete Dropdown */}
         {dropdownOpen && results.length > 0 && (
           <ul
-            role="listbox"
+            aria-label="Sample properties"
             className="absolute left-0 right-0 mt-1.5 bg-white/96 backdrop-blur-xl border border-white rounded-xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-100"
           >
             {results.map((item) => (
@@ -208,19 +125,36 @@ export function AddressLookupHeroWidget() {
         )}
       </div>
 
+      {query.trim().length >= 3 && !selectedProperty && (
+        <button
+          type="button"
+          className="mt-2 text-sm underline text-orange-200"
+          onClick={() => {
+            setDropdownOpen(false);
+            jumpToFunnel();
+          }}
+        >
+          Use the address I typed →
+        </button>
+      )}
+
       {/* Translucent Glass Quick Demo Address Chips */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] font-semibold text-slate-300 mr-1">
           Quick try:
         </span>
-        {DEMO_CHIPS.map((chip) => (
+        {DEMO_ADDRESSES.slice(0, 4).map((chip, i) => (
           <button
-            key={chip.label}
+            key={chip.id}
             type="button"
-            onClick={() => runQuickChip(chip.query)}
+            onClick={() => handleSelect(chip)}
             className="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#EA580C]/85 border border-white/15 text-slate-100 transition-all cursor-pointer"
           >
-            {chip.label}
+            {
+              ["San Antonio", "Austin / Round Rock", "Houston / Katy", "Cuero"][
+                i
+              ]
+            }
           </button>
         ))}
       </div>
@@ -234,9 +168,9 @@ export function AddressLookupHeroWidget() {
             <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Property Verified &amp; Branch Matched</span>
+                <span>Demo property matched</span>
               </div>
-              <p className="text-sm font-bold text-white mt-1 truncate">
+              <p className="text-sm font-bold text-white mt-1 break-words">
                 {selectedProperty.formattedAddress}
               </p>
             </div>
@@ -256,7 +190,7 @@ export function AddressLookupHeroWidget() {
               onClick={() => jumpToFunnel({ service: "roofing" })}
               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-sm font-bold shadow-[0_10px_24px_-6px_rgba(234,88,12,0.55)] transition-all cursor-pointer"
             >
-              <span>Book Free Inspection Here</span>
+              <span>Request Free Inspection</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <a

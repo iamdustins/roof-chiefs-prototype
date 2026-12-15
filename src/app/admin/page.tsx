@@ -1,175 +1,105 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Calendar,
   CheckCircle2,
   CloudHail,
   CreditCard,
   Download,
-  ExternalLink,
   LayoutDashboard,
-  RefreshCw,
-  Webhook,
+  Bell,
 } from "lucide-react";
 import { BRANCHES, type BranchId } from "@/data/roofChiefs";
-import type { LeadRecord, LeadStatus } from "@/app/api/leads/route";
-
-const SESSION_LEADS_KEY = "rc_demo_submitted_leads";
-const STATUS_OPTIONS: LeadStatus[] = [
-  "New",
-  "Inspection Scheduled",
-  "Estimate Sent",
-  "Won",
-];
+import { useLeadContext } from "@/components/LeadContext";
+import {
+  INFORMATION,
+  REPRESENTATIVES,
+  STATUS_OPTIONS,
+  setStage,
+  type LeadRecord,
+  type LeadStatus,
+} from "@/data/demoLeads";
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
   New: "bg-orange-500/12 text-[#C2410C] border-orange-500/30",
-  "Inspection Scheduled": "bg-sky-500/12 text-sky-800 border-sky-500/30",
+  Assigned: "bg-blue-50 text-blue-800 border-blue-200",
+  Closed: "bg-slate-100 text-slate-800 border-slate-200",
+  "Inspection Requested": "bg-orange-50 text-orange-800 border-orange-200",
+  "Inspection Completed": "bg-teal-50 text-teal-800 border-teal-200",
+  "Inspection Confirmed": "bg-sky-500/12 text-sky-800 border-sky-500/30",
   "Estimate Sent": "bg-indigo-500/12 text-indigo-800 border-indigo-500/30",
   Won: "bg-emerald-500/12 text-emerald-800 border-emerald-500/30",
 };
 
 export default function AdminLeadInboxPage() {
-  const [leads, setLeads] = useState<LeadRecord[]>([]);
-  const [webhookConfigured, setWebhookConfigured] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const { leads, saveLead, sessionOnlyInMemory, resetRequest } =
+    useLeadContext();
+  const [unassigned, setUnassigned] = useState(false);
+  const latest = leads[0];
   const [branchFilter, setBranchFilter] = useState<"all" | BranchId>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | LeadStatus>("all");
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-
-  async function loadLeadsFromServer(): Promise<{
-    merged: LeadRecord[];
-    webhookConfigured: boolean;
-  }> {
-    const res = await fetch("/api/leads", { cache: "no-store" });
-    const data = (await res.json()) as {
-      leads?: LeadRecord[];
-      webhookConfigured?: boolean;
-    };
-    const serverLeads = data.leads ?? [];
-
-    let merged = serverLeads;
-    try {
-      const localRaw = sessionStorage.getItem(SESSION_LEADS_KEY);
-      const localLeads = localRaw
-        ? (JSON.parse(localRaw) as LeadRecord[])
-        : [];
-      const serverIds = new Set(serverLeads.map((l) => l.confirmationId));
-      const missingLocal = localLeads.filter(
-        (l) => !serverIds.has(l.confirmationId)
-      );
-      merged = [...missingLocal, ...serverLeads];
-    } catch {
-      // Ignore sessionStorage restrictions
+  function assign(lead: LeadRecord, name: string) {
+    const assignedRepresentative =
+      REPRESENTATIVES.find((rep) => rep === name) ?? null;
+    let status = lead.status;
+    if (
+      assignedRepresentative &&
+      ["New", "Inspection Requested"].includes(status)
+    )
+      status = "Assigned";
+    if (!assignedRepresentative && status === "Assigned") {
+      status =
+        lead.inspectionExperience === INFORMATION
+          ? "New"
+          : "Inspection Requested";
     }
-
-    return {
-      merged,
-      webhookConfigured: Boolean(data.webhookConfigured),
-    };
-  }
-
-  async function fetchLeads() {
-    setLoading(true);
-    try {
-      const result = await loadLeadsFromServer();
-      setLeads(result.merged);
-      setWebhookConfigured(result.webhookConfigured);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-    loadLeadsFromServer()
-      .then((result) => {
-        if (!cancelled) {
-          setLeads(result.merged);
-          setWebhookConfigured(result.webhookConfigured);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function updateStatus(lead: LeadRecord, nextStatus: LeadStatus) {
-    setUpdatingId(lead.id);
-    setLeads((prev) =>
-      prev.map((item) =>
-        item.id === lead.id ? { ...item, status: nextStatus } : item
-      )
-    );
-
-    try {
-      sessionStorage.setItem(
-        SESSION_LEADS_KEY,
-        JSON.stringify(
-          leads
-            .filter((l) => !l.isDemoSeed)
-            .map((l) =>
-              l.id === lead.id ? { ...l, status: nextStatus } : l
-            )
-        )
-      );
-    } catch {
-      // Ignore
-    }
-
-    try {
-      await fetch("/api/leads", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lead.id, status: nextStatus }),
-      });
-    } finally {
-      setUpdatingId(null);
-    }
+    saveLead({ ...lead, assignedRepresentative, status });
   }
 
   function exportCsv() {
-    const headers = [
-      "ConfirmationID",
-      "Name",
-      "Phone",
-      "Email",
-      "Address",
-      "Branch",
-      "Service",
-      "PropertyType",
-      "StormClaim",
-      "FinancingInterest",
-      "PreferredDate",
-      "Window",
-      "Status",
+    const columns: (keyof LeadRecord)[] = [
+      "confirmationId",
+      "name",
+      "phone",
+      "email",
+      "address",
+      "branchName",
+      "serviceLabel",
+      "propertyType",
+      "insuranceClaim",
+      "financingInterest",
+      "preferredDate",
+      "preferredWindow",
+      "status",
+      "inspectionExperience",
+      "preferredContactMethod",
+      "homeownerPresence",
+      "arrivalNotification",
+      "propertyAccessAuthorized",
+      "accessInstructions",
+      "findingsDeliveryMethod",
+      "estimateRequested",
+      "salesFollowUpPreference",
+      "addressVerificationStatus",
+      "appointmentStatus",
+      "assignedRepresentative",
+      "leadSource",
+      "demoMode",
+      "notes",
+      "createdAt",
     ];
-    const rows = filtered.map((l) => [
-      l.confirmationId,
-      l.name,
-      l.phone,
-      l.email,
-      l.address,
-      l.branchName,
-      l.serviceLabel,
-      l.propertyType,
-      String(l.insuranceClaim),
-      String(l.financingInterest),
-      l.preferredDate,
-      l.preferredWindow,
-      l.status,
-    ]);
-
-    const csv = [headers, ...rows]
+    const rows = filtered.map((lead) =>
+      columns.map((key) => {
+        const value = String(lead[key] ?? "");
+        // Keep user-entered text inert in spreadsheets.
+        return /^\s*[=+@-]/.test(value) ? "'" + value : value;
+      }),
+    );
+    const csv = [columns, ...rows]
       .map((row) =>
-        row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(",")
+        row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(","),
       )
       .join("\n");
 
@@ -177,12 +107,13 @@ export default function AdminLeadInboxPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "roof-chiefs-leads.csv";
+    a.download = "roof-chiefs-demo-leads.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
 
   const filtered = leads.filter((item) => {
+    if (unassigned && item.assignedRepresentative) return false;
     if (branchFilter !== "all" && item.branchId !== branchFilter) return false;
     if (statusFilter !== "all" && item.status !== statusFilter) return false;
     return true;
@@ -193,12 +124,15 @@ export default function AdminLeadInboxPage() {
     stormClaims: leads.filter((l) => l.insuranceClaim).length,
     financing: leads.filter((l) => l.financingInterest).length,
     scheduledOrWon: leads.filter(
-      (l) => l.status === "Inspection Scheduled" || l.status === "Won"
+      (l) => l.status === "Inspection Confirmed" || l.status === "Won",
     ).length,
   };
 
   return (
-    <div className="ambient-canvas min-h-screen py-10 sm:py-12">
+    <div
+      data-owner-demo=""
+      className="ambient-canvas min-h-screen py-10 sm:py-12"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -208,32 +142,26 @@ export default function AdminLeadInboxPage() {
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C] hover:underline mb-2"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Public Website</span>
+              <span>Back to website</span>
             </Link>
             <div className="flex items-center gap-2.5">
               <LayoutDashboard className="w-7 h-7 text-[#0A1F3C]" />
               <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase text-[#0A1F3C]">
-                Roof Chiefs Lead Command Center
+                Lead Command Center • Demo
               </h1>
             </div>
             <p className="text-sm text-slate-600 mt-1">
-              Live interactive pitch demo showing how leads submitted on your
-              independent website route by Texas branch—without paying Thryv
-              website rent.
+              Business Owner Experience • Fictional records in this tab only. No
+              CRM sync, calendar events, emails or texts.
             </p>
+            {sessionOnlyInMemory && (
+              <p role="alert">
+                Storage is blocked. Reloading clears your demo changes.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={fetchLeads}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/80 hover:bg-white border border-white text-xs font-bold text-slate-700 shadow-2xs cursor-pointer"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
-              />
-              <span>Refresh</span>
-            </button>
             <button
               type="button"
               onClick={exportCsv}
@@ -245,33 +173,52 @@ export default function AdminLeadInboxPage() {
           </div>
         </div>
 
-        {/* Smoked Glass CRM / Thryv Bridge Banner */}
+        {/* Simulated owner notification */}
         <div className="glass-pane-dark rounded-3xl p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] flex items-center justify-center shrink-0 shadow-md">
-              <Webhook className="w-5 h-5 text-white" />
+              <Bell className="w-5 h-5 text-white" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-display text-xl font-bold uppercase">
-                  Independent Ownership + CRM Webhook Bridge
-                </h2>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  {webhookConfigured ? "Webhook Connected" : "Ready to Connect"}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
-                Keep your own fast independent website and pipe every new form
-                submission directly into JobNimbus, AccuLynx, Thryv CRM, Slack,
-                or Google Sheets via <code className="text-orange-300">CRM_WEBHOOK_URL</code>.
-              </p>
+              <h2 className="font-display text-xl font-bold uppercase text-orange-200">
+                Owner notification preview • Simulated
+              </h2>
+              {latest && (
+                <div className="text-sm text-slate-100 mt-2 space-y-1 wrap-anywhere">
+                  <p>
+                    New {latest.serviceLabel} request from{" "}
+                    {latest.name || latest.email || latest.phone} •{" "}
+                    {latest.confirmationId}
+                  </p>
+                  <p>
+                    {latest.inspectionExperience} • {latest.branchName}
+                  </p>
+                  {latest.address && (
+                    <p>
+                      Inspection address • {latest.address} • Requested{" "}
+                      {latest.preferredDate} • {latest.preferredWindow} CT
+                    </p>
+                  )}
+                  <p>
+                    Reply by {latest.preferredContactMethod.toLowerCase()} •
+                    Sales follow-up{" "}
+                    {latest.salesFollowUpPreference.toLowerCase()}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
           <Link
             href="/#free-inspection"
+            onClick={() => {
+              resetRequest();
+              setUnassigned(false);
+              setStatusFilter("all");
+              setBranchFilter("all");
+            }}
             className="shrink-0 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] text-white text-xs font-bold shadow-md"
           >
-            <span>+ Submit Test Lead</span>
+            <span>Try a homeowner request</span>
           </Link>
         </div>
 
@@ -286,7 +233,10 @@ export default function AdminLeadInboxPage() {
                 {metrics.total}
               </p>
             </div>
-            <div aria-hidden="true" className="hidden lg:block glass-divider-v h-12" />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block glass-divider-v h-12"
+            />
             <div>
               <p className="text-xs font-bold uppercase text-slate-400">
                 Hail / Storm Claims
@@ -295,7 +245,10 @@ export default function AdminLeadInboxPage() {
                 {metrics.stormClaims}
               </p>
             </div>
-            <div aria-hidden="true" className="hidden lg:block glass-divider-v h-12" />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block glass-divider-v h-12"
+            />
             <div>
               <p className="text-xs font-bold uppercase text-slate-400">
                 Financing Inquiries
@@ -304,10 +257,13 @@ export default function AdminLeadInboxPage() {
                 {metrics.financing}
               </p>
             </div>
-            <div aria-hidden="true" className="hidden lg:block glass-divider-v h-12" />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block glass-divider-v h-12"
+            />
             <div>
               <p className="text-xs font-bold uppercase text-slate-400">
-                Booked / Won
+                Confirmed / Won
               </p>
               <p className="font-display text-4xl font-extrabold text-emerald-600 mt-1">
                 {metrics.scheduledOrWon}
@@ -324,6 +280,7 @@ export default function AdminLeadInboxPage() {
             </span>
             <button
               type="button"
+              aria-pressed={branchFilter === "all"}
               onClick={() => setBranchFilter("all")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
                 branchFilter === "all"
@@ -337,6 +294,7 @@ export default function AdminLeadInboxPage() {
               <button
                 key={b.id}
                 type="button"
+                aria-pressed={branchFilter === b.id}
                 onClick={() => setBranchFilter(b.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer ${
                   branchFilter === b.id
@@ -349,7 +307,16 @@ export default function AdminLeadInboxPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                className="accent-orange-600 size-4"
+                checked={unassigned}
+                onChange={(e) => setUnassigned(e.target.checked)}
+              />
+              Unassigned only
+            </label>
             <span className="text-xs font-bold uppercase text-slate-400">
               Stage:
             </span>
@@ -373,18 +340,23 @@ export default function AdminLeadInboxPage() {
 
         {/* Frosted Glass Lead Rows */}
         <div className="space-y-3.5">
+          {!filtered.length && (
+            <p className="text-sm text-slate-600">
+              No demo leads match these filters.
+            </p>
+          )}
           {filtered.map((lead) => (
             <div
               key={lead.id}
               className="glass-pane rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
-              <div className="space-y-1.5 min-w-0">
+              <div className="space-y-2 min-w-0 wrap-anywhere">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 border border-white text-slate-700">
                     {lead.confirmationId}
                   </span>
                   <h3 className="font-display text-xl font-bold text-[#0A1F3C]">
-                    {lead.name}
+                    {lead.name || "Information inquiry"}
                   </h3>
                   {lead.isDemoSeed && (
                     <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600">
@@ -405,24 +377,59 @@ export default function AdminLeadInboxPage() {
                   )}
                 </div>
 
-                <p className="text-sm text-slate-700 font-medium">
-                  {lead.serviceLabel} ({lead.propertyType}) • {lead.address}
+                <p className="text-sm text-[#0A1F3C] font-bold">
+                  {lead.inspectionExperience} • {lead.serviceLabel}
                 </p>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                  <span>
-                    Branch:{" "}
-                    <strong className="text-[#0A1F3C]">
-                      {lead.branchName.split("&")[0]}
-                    </strong>
-                  </span>
-                  <span>Phone: {lead.phone}</span>
-                  <span>
-                    Requested: {lead.preferredDate} ({lead.preferredWindow})
-                  </span>
-                  <span>Scope: {lead.estimatedRange}</span>
+                <p className="text-xs text-slate-700">
+                  {lead.branchName} • {lead.leadSource}
+                </p>
+                <p className="text-sm text-slate-700">
+                  <strong>{lead.preferredContactMethod}</strong> •{" "}
+                  {[lead.phone, lead.email].filter(Boolean).join(" • ")}
+                </p>
+                <div className="text-xs text-slate-700 leading-relaxed">
+                  <p>
+                    Appointment <strong>{lead.appointmentStatus}</strong> •
+                    Sales follow-up{" "}
+                    <strong>{lead.salesFollowUpPreference}</strong>
+                  </p>
+                  {lead.inspectionExperience !== INFORMATION && (
+                    <>
+                      <p>
+                        <strong>Inspection address</strong> • {lead.address} •{" "}
+                        {lead.propertyType} (
+                        {lead.addressVerificationStatus === "Verified"
+                          ? "Demo verified"
+                          : "Manual • Verify before visiting"}
+                        )
+                      </p>
+                      <p>
+                        {lead.preferredDate} • {lead.preferredWindow} CT •{" "}
+                        {lead.estimatedRange}
+                      </p>
+                      <p>
+                        Access{" "}
+                        <strong>
+                          {lead.propertyAccessAuthorized
+                            ? "Authorized"
+                            : "Pending"}
+                        </strong>{" "}
+                        • Homeowner present {lead.homeownerPresence} • Arrival
+                        notice {lead.arrivalNotification}
+                      </p>
+                      {lead.accessInstructions && (
+                        <p>
+                          <strong>Access instructions</strong> •{" "}
+                          {lead.accessInstructions}
+                        </p>
+                      )}
+                      <p>
+                        Findings by {lead.findingsDeliveryMethod} • Estimate
+                        requested {lead.estimateRequested ? "Yes" : "No"}
+                      </p>
+                    </>
+                  )}
                 </div>
-
                 {lead.notes && (
                   <p className="text-xs text-slate-600 bg-white/60 rounded-xl px-3.5 py-2 border border-white mt-2">
                     {lead.notes}
@@ -430,40 +437,49 @@ export default function AdminLeadInboxPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-                <a
-                  href={lead.googleCalendarUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white border border-white text-xs font-bold text-[#0A1F3C] shadow-2xs"
-                >
-                  <Calendar className="w-3.5 h-3.5 text-[#EA580C]" />
-                  <span>Calendar</span>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
-                </a>
-
-                <div className="flex items-center gap-2">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-3 shrink-0 text-xs font-bold text-slate-700 lg:w-60">
+                <label>
+                  Representative
                   <select
-                    aria-label={`Pipeline status for ${lead.name}`}
+                    className="block mt-1 p-3 w-full rounded-full border border-slate-200 bg-white"
+                    aria-label={`Representative for ${lead.name || lead.confirmationId}`}
+                    value={lead.assignedRepresentative ?? ""}
+                    onChange={(e) => assign(lead, e.target.value)}
+                  >
+                    <option value="">Unassigned</option>
+                    {REPRESENTATIVES.map((rep) => (
+                      <option key={rep}>{rep}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Pipeline stage
+                  <select
+                    aria-label={`Pipeline status for ${lead.name || lead.confirmationId}`}
                     value={lead.status}
-                    disabled={updatingId === lead.id}
                     onChange={(e) =>
-                      updateStatus(lead, e.target.value as LeadStatus)
+                      saveLead(setStage(lead, e.target.value as LeadStatus))
                     }
-                    className={`px-3.5 py-2 rounded-full border text-xs font-bold cursor-pointer ${
-                      STATUS_STYLES[lead.status]
-                    }`}
+                    className={`block mt-1 w-full p-3 rounded-full border text-xs font-bold cursor-pointer ${STATUS_STYLES[lead.status]}`}
                   >
                     {STATUS_OPTIONS.map((st) => (
-                      <option key={st} value={st}>
+                      <option
+                        key={st}
+                        value={st}
+                        disabled={
+                          (st === "Assigned" && !lead.assignedRepresentative) ||
+                          (st.startsWith("Inspection") &&
+                            lead.inspectionExperience === INFORMATION)
+                        }
+                      >
                         {st}
                       </option>
                     ))}
                   </select>
                   {lead.status === "Won" && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-1" />
                   )}
-                </div>
+                </label>
               </div>
             </div>
           ))}

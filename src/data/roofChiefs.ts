@@ -640,8 +640,8 @@ export function matchNearestBranch(
     haystack.includes("cedar park") ||
     haystack.includes("lakeway") ||
     haystack.includes("georgetown") ||
-    haystack.startsWith("787") ||
-    haystack.startsWith("786")
+    (zipText ?? "").startsWith("787") ||
+    (zipText ?? "").startsWith("786")
   ) {
     if (!haystack.includes("new braunfels") && !haystack.includes("boerne")) {
       return getBranchById("austin");
@@ -654,9 +654,9 @@ export function matchNearestBranch(
     haystack.includes("pearland") ||
     haystack.includes("woodlands") ||
     haystack.includes("cypress") ||
-    haystack.startsWith("770") ||
-    haystack.startsWith("774") ||
-    haystack.startsWith("773")
+    (zipText ?? "").startsWith("770") ||
+    (zipText ?? "").startsWith("774") ||
+    (zipText ?? "").startsWith("773")
   ) {
     return getBranchById("houston");
   }
@@ -667,7 +667,7 @@ export function matchNearestBranch(
     haystack.includes("gonzales") ||
     haystack.includes("edna") ||
     haystack.includes("77954") ||
-    haystack.startsWith("779")
+    (zipText ?? "").startsWith("779")
   ) {
     return getBranchById("cuero");
   }
@@ -686,4 +686,15 @@ export function matchNearestBranch(
   }
 
   return getBranchById("san-antonio");
+}
+
+// Add calendar days to the Chicago date, independent of the browser zone and DST.
+export function chicagoDate(daysAhead = 0, now = new Date()) {
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Chicago",
+    year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+  const date = new Date(today + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() + daysAhead);
+  return date.toISOString().slice(0, 10);
 }

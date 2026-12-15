@@ -1,36 +1,40 @@
-# Roof Chiefs TX — Full-Stack Interactive Website Rebrand Prototype
+# Roof Chiefs TX — customer-controlled inspection demo
 
-An independently owned, full-stack Next.js (App Router + TypeScript + Tailwind CSS) rebrand prototype for **Roof Chiefs TX Inc.** (`https://www.roofchieftx.com/`), preserving the original Roof Chiefs logo while upgrading the entire customer journey, local Texas SEO, and interactive conversion stack.
+This is the `prototype-v2` review branch of the existing Next.js App Router prototype. The brand, four service pages, Texas branch pages, comparison slider, reviews, maps and financing calculator remain in place.
 
-## Key Features Implemented
+## Try both sides in one tab
 
-- **Preserved Brand DNA & Exact Logo:** Crisp high-contrast Deep Navy (`#0A1F3C`) and Signal Orange (`#EA580C`) palette built around the authentic Roof Chiefs logo.
-- **Interactive Texas Address Lookup (`/api/address-lookup`):** Live street autocomplete that calculates nearest Texas branch (**San Antonio HQ**, **Austin**, **Houston**, or **Cuero / Golden Crescent**), attaches local phone routing, and surfaces storm/hail zone notes.
-- **Chief AI Advisor (`/api/roof-advisor`):** Unobtrusive slide-over AI chat drawer powered by `@google/genai` (`gemini-3.8-flash`) when `GEMINI_API_KEY` is configured—with an always-on Texas roofing & storm claim advisory fallback for zero-config demos.
-- **Interactive Before/After Storm Slider:** Pixel-aligned drag/touch/keyboard comparison showing hail damage restoration to Class 4 architectural shingles & seamless bronze gutters.
-- **Monthly Financing Calculator & `/financing` Page:** Live payment estimator covering 12-month same-as-cash promos through 144-month fixed terms, ready to link directly to a lender portal (e.g., Hearth, GoodLeap, or Enhancify).
-- **Rich Google Integrations:** Interactive 4-city **Google Maps** branch hub, live Central Time open-status pill, 4.9★ **Google Reviews** showcase, and 1-click **Add Inspection to Google Calendar** links on every booking.
-- **Dedicated Local SEO & Service Architecture:**
-  - `/services/roofing`, `/services/solar`, `/services/siding`, `/services/gutters`
-  - `/locations/san-antonio`, `/locations/austin`, `/locations/houston`, `/locations/cuero`
-  - Corrected `RoofingContractor` + `FAQPage` JSON-LD schema, `sitemap.xml`, and `robots.txt` (fixing the old Hardy Oak Blvd address, personal Gmail, and Cuero 713 phone bug).
-- **Lead Command Center (`/admin`):** Live demo CRM inbox with branch/stage filtering, interactive status pipeline updates (`PATCH /api/leads`), CSV export, and `CRM_WEBHOOK_URL` readiness.
+1. Choose **Homeowner Experience** on the home page. Choose one of the four cards. For an inspection, enter the property and select a service on the first screen, then set visit and contact preferences on the second. For **Information Only**, stay on the first screen, choose a contact channel and use sample contact details. No visit, property or name is needed.
+2. For an inspection, try **Inspection Without a Meeting**. Choose **Use a sample address** or enter a fictional address such as `108 Fictional Trail, Austin, TX 78701`. Only selecting a listed sample counts as demo verification. Manual entries need review.
+3. Choose a future date and window in Central Time, presence, arrival notice and access instructions. Authorize safe exterior access. Choose contact and findings channels. Try **Use sample contact details**. Sales follow-up is optional and starts unchecked.
+4. Submit and select **View in Lead Command Center**. The request appears first, with a simulated owner notification. Assign a representative, change the stage, reload, filter and export a CSV. The request remains unconfirmed until you explicitly mark it confirmed in the demo.
+5. **Business Owner Experience** opens `/admin` directly. Use **Try a homeowner request** to run the flow again. Keep the same tab throughout. Open a fresh private session for a clean demo.
 
-## Running Locally
+## Privacy and simulation boundaries
 
-```bash
-npm install
-npm run dev
+- Use fictional details only. No workflow requires credentials. The site still has ordinary public business links, maps and phone links. Clicking them can open real services.
+- The form, address matching, Chief AI's built-in advisory replies, assignments and stage updates run in the browser. They do not send typed content to third parties. No real property verification, availability, appointment, financing application, CRM sync, email, SMS or calendar event is created.
+- The public dashboard only operates on four fictional samples and the current tab's entries. Changes use `sessionStorage` under `rc_demo_v2`, with in-memory fallback if storage is blocked. A CSV download is a separate local file. This storage is unsuitable for real customer data.
+- The four original seed IDs and territories are represented with fictional addresses and new stages. The demo deliberately ignores the legacy shared file, global cache and unmarked browser records. They cannot be assumed to be fictional.
+- `GET /api/leads` returns only fixtures. `POST /api/leads` validates a demo payload and returns a transient record to its caller. There is no server-side update route. The browser uses the same validation and creation logic locally. The address and advisor endpoints also use only the demo dataset and built-in answers.
+- Before collecting real data, implement authenticated, role-based staff access, server-side authorization, durable isolated storage, privacy and retention controls, audit logs, rate limits, and consent handling. Connect approved address validation, scheduling, CRM and messaging services through protected server code. Review advisor content and any external model integration separately. Review public claims and business details before launch.
+
+## Local validation
+
+Use Node.js 22 or 24 and npm.
+
+```sh
+npm ci
+npm run lint
+npx tsc --noEmit
+npm run build
+npm start
 ```
 
-Open `http://localhost:3000` in your browser.
+In another terminal with the app on port 3000, run `node --test tests/demo.test.mjs`. Use the walkthrough above for browser checks on desktop and mobile, including a failed lookup, a past date, missing access permission and a separate browser session.
 
-## Deploy to GitHub + Vercel (Recommended for Client Pitches)
+## Preview only
 
-1. Re-authenticate GitHub CLI if needed (`gh auth login`), then create a repository and push:
-   ```bash
-   git remote add origin https://github.com/<your-username>/roof-chiefs-prototype.git
-   git push -u origin main
-   ```
-2. Sign in to [vercel.com](https://vercel.com), click **Add New → Project**, and import `roof-chiefs-prototype`.
-3. Click **Deploy** (zero environment variables required for the full interactive demo; optionally add `GEMINI_API_KEY` in Vercel Project Settings later).
+In the existing Vercel project, check **Deployments** for the GitHub commit on `prototype-v2`. If the integration did not run, use **Create Deployment**, select `prototype-v2` or its commit and verify the target is **Preview**. Keep the production branch and domains unchanged. No integration keys are needed.
+
+For a protected preview, use that deployment's **Share** menu to create a shareable link. Verify it in a signed-out private window before sending it to the client. Keep project-wide protection enabled and check the link expiration. Do not promote the preview.

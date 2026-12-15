@@ -1,15 +1,9 @@
 "use client";
 
+import { buildSmartFallbackReply } from "@/data/demoAdvisor";
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Bot,
-  Loader2,
-  MessageSquareText,
-  Send,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Bot, MessageSquareText, Send, Sparkles, X } from "lucide-react";
 import { useLeadContext } from "@/components/LeadContext";
 
 interface SuggestedAction {
@@ -22,7 +16,7 @@ interface DrawerMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  mode?: "gemini" | "demo";
+  mode?: "demo";
   suggestedActions?: SuggestedAction[];
 }
 
@@ -34,13 +28,8 @@ const STARTER_PROMPTS = [
 ];
 
 export function ChiefAiDrawer() {
-  const {
-    aiDrawerOpen,
-    setAiDrawerOpen,
-    selectedProperty,
-    selectedService,
-    jumpToFunnel,
-  } = useLeadContext();
+  const { aiDrawerOpen, setAiDrawerOpen, selectedProperty, jumpToFunnel } =
+    useLeadContext();
 
   const [messages, setMessages] = useState<DrawerMessage[]>([
     {
@@ -49,19 +38,22 @@ export function ChiefAiDrawer() {
       content:
         "Hey there! I'm **Chief AI**, your Roof Chiefs Texas advisor. Ask me about hail inspections, insurance claims, metal vs. Class 4 shingles, roof + solar bundling, or financing!",
       suggestedActions: [
-        { label: "Book Free Inspection", action: "scroll_funnel", payload: "roofing" },
+        {
+          label: "Request Free Inspection",
+          action: "scroll_funnel",
+          payload: "roofing",
+        },
         { label: "Payment Estimator", action: "goto_financing" },
       ],
     },
   ]);
   const [input, setInput] = useState("");
-  const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const msgCounterRef = useRef(1);
 
-  async function sendMessage(text: string) {
+  function sendMessage(text: string) {
     const trimmed = text.trim();
-    if (!trimmed || sending) return;
+    if (!trimmed) return;
 
     const uId = `u-${msgCounterRef.current++}`;
     const userMsg: DrawerMessage = {
@@ -69,64 +61,22 @@ export function ChiefAiDrawer() {
       role: "user",
       content: trimmed,
     };
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
+    const answer = buildSmartFallbackReply(trimmed, selectedProperty?.branchId);
+    setMessages((prev) => [
+      ...prev,
+      userMsg,
+      {
+        id: `a-${msgCounterRef.current++}`,
+        role: "assistant",
+        content: answer.reply,
+        mode: "demo",
+        suggestedActions: answer.suggestedActions,
+      },
+    ]);
     setInput("");
-    setSending(true);
-
-    try {
-      const res = await fetch("/api/roof-advisor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: nextHistory.map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-          context: {
-            branchId: selectedProperty?.branchId ?? "san-antonio",
-            address: selectedProperty?.formattedAddress,
-            service: selectedService,
-          },
-        }),
-      });
-
-      const data = (await res.json()) as {
-        reply?: string;
-        mode?: "gemini" | "demo";
-        suggestedActions?: SuggestedAction[];
-      };
-
-      const aId = `a-${msgCounterRef.current++}`;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: aId,
-          role: "assistant",
-          content:
-            data.reply ||
-            "Happy to help! You can schedule a free inspection right on the page.",
-          mode: data.mode,
-          suggestedActions: data.suggestedActions,
-        },
-      ]);
-      setTimeout(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, 60);
-    } catch {
-      const errId = `err-${msgCounterRef.current++}`;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: errId,
-          role: "assistant",
-          content:
-            "I hit a brief connection snag—feel free to call our San Antonio HQ directly at (210) 414-0128 or use the Free Inspection funnel!",
-        },
-      ]);
-    } finally {
-      setSending(false);
-    }
+    requestAnimationFrame(() =>
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" }),
+    );
   }
 
   return (
@@ -137,7 +87,7 @@ export function ChiefAiDrawer() {
           type="button"
           onClick={() => setAiDrawerOpen(true)}
           aria-label="Open Chief AI Roofing Advisor"
-          className="fixed bottom-5 right-5 z-40 glass-pane-dark inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full text-white transition-transform hover:scale-[1.03] cursor-pointer"
+          className="floating-tool fixed bottom-5 right-5 z-40 glass-pane-dark inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full text-white transition-transform hover:scale-[1.03] cursor-pointer"
         >
           <span className="w-7 h-7 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] flex items-center justify-center shadow-[0_0_16px_rgba(234,88,12,0.55)]">
             <Sparkles className="w-4 h-4 text-white" />
@@ -165,7 +115,7 @@ export function ChiefAiDrawer() {
                     Chief AI Advisor
                   </span>
                   <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                    Online
+                    Demo
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-300">
@@ -250,12 +200,6 @@ export function ChiefAiDrawer() {
               </div>
             ))}
 
-            {sending && (
-              <div className="flex items-center gap-2 text-xs text-slate-500 pl-1">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#EA580C]" />
-                <span>Chief AI is checking Texas specs...</span>
-              </div>
-            )}
             <div ref={bottomRef} />
           </div>
 
@@ -293,7 +237,7 @@ export function ChiefAiDrawer() {
             />
             <button
               type="submit"
-              disabled={sending || !input.trim()}
+              disabled={!input.trim()}
               aria-label="Send message"
               className="p-2.5 rounded-full bg-gradient-to-b from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] disabled:opacity-50 text-white shadow-md cursor-pointer"
             >
